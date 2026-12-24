@@ -177,7 +177,6 @@ describe('ProductDataService', () => {
       expect(stored?.countryOfOrigin).toBe('US');
     });
   });
-
   describe('delete()', () => {
     it('removes an existing product from products$', async () => {
       await firstValueFrom(service.delete('california-scents-laguna-breeze-hanging'));
