@@ -6,6 +6,6 @@ import { Component } from '@angular/core';
   styleUrl: './footer.css',
 })
 export class Footer {
-  protected readonly tradeEmail = 'trade@blacktopn.co';
-  //protected readonly websiteUrl = 'https://www.blacktopn.co';
+  protected readonly tradeEmail = 'trade@blacktopn.co';	
+	protected readonly websiteUrl = 'www.blacktop.nco';
 }
