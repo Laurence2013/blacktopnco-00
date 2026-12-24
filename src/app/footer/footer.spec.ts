@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { Footer } from './footer';
+import { expectNoA11yViolations } from '../testing/axe.helper';
 
 describe('Footer', () => {
   beforeEach(async () => {
@@ -31,13 +32,26 @@ describe('Footer', () => {
     expect(text).toContain('Registered Office: 124 City Road, London, EC1V 2NX');
     expect(text).toContain('© 2026 BlackTop & Co Ltd. All rights reserved.');
 
-    const emailLink = compiled.querySelector<HTMLAnchorElement>('a[href="mailto:trade@blacktopn.co"]');
+    const emailLink = compiled.querySelector<HTMLAnchorElement>(
+      'a[href="mailto:trade@blacktopn.co"]',
+    );
     expect(emailLink?.textContent).toContain('trade@blacktopn.co');
 
     const websiteLink = compiled.querySelector<HTMLAnchorElement>(
       'a[href="https://www.blacktopn.co"]',
     );
-    expect(websiteLink?.getAttribute('target')).toBe('_blank');
-    expect(websiteLink?.getAttribute('rel')).toBe('noopener noreferrer');
+    expect(websiteLink).toBeNull();
+  });
+
+  it('should have no AXE accessibility violations', async () => {
+    const fixture = TestBed.createComponent(Footer);
+    await fixture.whenStable();
+
+    await expectNoA11yViolations(fixture.nativeElement as HTMLElement, {
+      rules: {
+        // Standalone Footer uses h2/h3 because h1 lives in the host page
+        'page-has-heading-one': { enabled: false },
+      },
+    });
   });
 });

@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { App } from './app';
+import { expectNoA11yViolations } from './testing/axe.helper';
 
 describe('App', () => {
   beforeEach(async () => {
@@ -38,7 +39,15 @@ describe('App', () => {
     expect(shopLink?.getAttribute('href')).toBe('https://www.ebay.co.uk/usr/blacktopnco');
     expect(shopLink?.getAttribute('target')).toBe('_blank');
     expect(shopLink?.getAttribute('rel')).toBe('noopener noreferrer');
+    expect(shopLink?.textContent).toContain('https://www.ebay.co.uk/usr/blacktopnco');
 
     expect(compiled.querySelector('app-footer')).toBeTruthy();
+  });
+
+  it('should have no AXE accessibility violations', async () => {
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+
+    await expectNoA11yViolations(fixture.nativeElement as HTMLElement);
   });
 });
