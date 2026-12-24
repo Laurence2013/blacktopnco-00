@@ -13,7 +13,7 @@ export const MOCK_CALIFORNIA_SCENTS_PRODUCTS: readonly CaliforniaScentsProduct[]
     countryOfOrigin: 'US',
     category: 'air_freshener',
     subCategory: 'canister',
-    priceGbp: 4.99,
+    priceGbp: 5.99,
     unitSizeValue: 42,
     unitSizeLabel: 'g',
     fulfillmentType: 'direct_stock',

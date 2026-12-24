@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { Footer } from './footer/footer';
 
@@ -6,9 +6,6 @@ import { Footer } from './footer/footer';
   selector: 'app-root',
   imports: [RouterOutlet, Footer],
   templateUrl: './app.html',
-  styleUrl: './app.css'
+  styleUrl: './app.css',
 })
-export class App {
-  protected readonly title = signal('BlackTop & Co');
-  protected readonly ebayUrl = 'https://www.ebay.co.uk/usr/blacktopnco';
-}
+export class App {}

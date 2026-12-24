@@ -1,0 +1,183 @@
+<form class="product-form" (submit)="onSubmit($event)" novalidate>
+  @if (errorMessage(); as error) {
+    <div class="form-alert" role="alert">
+      <p class="form-alert-text">{{ error }}</p>
+    </div>
+  }
+
+  <div class="form-grid">
+    <div class="form-field">
+      <label for="product-name">Product Name</label>
+      <input id="product-name" type="text" [formField]="productForm.name" />
+    </div>
+
+    <div class="form-field">
+      <label for="product-id">Product ID (Slug)</label>
+      <input id="product-id" type="text" [formField]="productForm.id" [readOnly]="isEditMode()" />
+    </div>
+
+    <div class="form-field">
+      <label for="product-slug">URL Slug</label>
+      <input id="product-slug" type="text" [formField]="productForm.slug" />
+    </div>
+
+    <div class="form-field">
+      <label for="product-status">Status</label>
+      <select id="product-status" [formField]="productForm.status">
+        @for (status of statuses; track status) {
+          <option [value]="status">{{ status }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="form-field">
+      <label for="product-subcategory">Sub-Category</label>
+      <select id="product-subcategory" [formField]="productForm.subCategory">
+        @for (format of formats; track format) {
+          <option [value]="format">{{ format }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="form-field">
+      <label for="product-specs-format">Specs Format</label>
+      <select id="product-specs-format" [formField]="productForm.specsFormat">
+        @for (format of formats; track format) {
+          <option [value]="format">{{ format }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="form-field">
+      <label for="product-price">Price (GBP)</label>
+      <input id="product-price" type="number" step="0.01" [formField]="productForm.priceGbp" />
+    </div>
+
+    <div class="form-field">
+      <label for="product-stock-qty">Stock Quantity</label>
+      <input id="product-stock-qty" type="number" step="1" [formField]="productForm.stockQty" />
+    </div>
+
+    <div class="form-field">
+      <label for="product-unit-size">Unit Size</label>
+      <input
+        id="product-unit-size"
+        type="number"
+        step="1"
+        [formField]="productForm.unitSizeValue"
+      />
+    </div>
+
+    <div class="form-field">
+      <label for="product-unit-label">Unit Label</label>
+      <select id="product-unit-label" [formField]="productForm.unitSizeLabel">
+        @for (unit of unitSizeLabels; track unit) {
+          <option [value]="unit">{{ unit }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="form-field">
+      <label for="product-fulfillment">Fulfillment Type</label>
+      <select id="product-fulfillment" [formField]="productForm.fulfillmentType">
+        @for (fulfillment of fulfillmentTypes; track fulfillment) {
+          <option [value]="fulfillment">{{ fulfillment }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="form-field">
+      <label for="product-condition">Condition</label>
+      <select id="product-condition" [formField]="productForm.condition">
+        @for (condition of conditions; track condition) {
+          <option [value]="condition">{{ condition }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="form-field">
+      <label for="product-scent-profile">Scent Profile (comma-separated)</label>
+      <input id="product-scent-profile" type="text" [formField]="productForm.scentProfileText" />
+    </div>
+
+    <div class="form-field">
+      <label for="product-longevity">Longevity (Days)</label>
+      <input
+        id="product-longevity"
+        type="number"
+        step="1"
+        [formField]="productForm.longevityDays"
+      />
+    </div>
+
+    <div class="form-field">
+      <label for="product-strength">Strength Rating (1-5)</label>
+      <select id="product-strength" [formField]="productForm.strengthRating">
+        @for (rating of strengthRatings; track rating) {
+          <option [value]="rating">{{ rating }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="form-field">
+      <label for="product-country">Country of Origin (ISO-2)</label>
+      <input id="product-country" type="text" [formField]="productForm.countryOfOrigin" />
+    </div>
+
+    <div class="form-field">
+      <label for="product-sku">SKU (Optional)</label>
+      <input id="product-sku" type="text" [formField]="productForm.sku" />
+    </div>
+
+    <div class="form-field">
+      <label for="product-mpn">MPN (Optional)</label>
+      <input id="product-mpn" type="text" [formField]="productForm.mpn" />
+    </div>
+
+    <div class="form-field">
+      <label for="product-gtin">GTIN (Optional)</label>
+      <input id="product-gtin" type="text" [formField]="productForm.gtin" />
+    </div>
+
+    <div class="form-field">
+      <label for="product-stripe-id">Stripe Price ID (Optional)</label>
+      <input id="product-stripe-id" type="text" [formField]="productForm.stripePriceId" />
+    </div>
+
+    <div class="form-field form-field-full">
+      <label for="product-image-url">Image URL</label>
+      <input id="product-image-url" type="url" [formField]="productForm.imageUrl" />
+    </div>
+
+    <div class="form-field form-field-full">
+      <label for="product-affiliate-url">Affiliate URL (Optional)</label>
+      <input id="product-affiliate-url" type="url" [formField]="productForm.affiliateUrl" />
+    </div>
+
+    <div class="form-field form-field-full">
+      <label for="product-summary">Summary</label>
+      <textarea id="product-summary" rows="3" [formField]="productForm.summary"></textarea>
+    </div>
+
+    <div class="form-checkboxes form-field-full">
+      <label class="checkbox-label" for="product-in-stock">
+        <input id="product-in-stock" type="checkbox" [formField]="productForm.inStock" />
+        <span>In Stock</span>
+      </label>
+
+      <label class="checkbox-label" for="product-spill-proof">
+        <input id="product-spill-proof" type="checkbox" [formField]="productForm.spillProof" />
+        <span>Spill Proof</span>
+      </label>
+    </div>
+  </div>
+
+  <div class="form-actions">
+    <button type="button" class="btn btn-secondary" [disabled]="submitting()" (click)="onCancel()">
+      Cancel
+    </button>
+    <button type="submit" class="btn btn-primary" [disabled]="submitting()">
+      {{ submitLabel() }}
+    </button>
+  </div>
+</form>

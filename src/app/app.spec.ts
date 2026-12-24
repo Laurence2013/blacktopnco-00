@@ -1,11 +1,14 @@
 import { TestBed } from '@angular/core/testing';
+import { provideRouter, Router } from '@angular/router';
 import { App } from './app';
+import { routes } from './app.routes';
 import { expectNoA11yViolations } from './testing/axe.helper';
 
 describe('App', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [App],
+      providers: [provideRouter(routes)],
     }).compileComponents();
   });
 
@@ -15,8 +18,10 @@ describe('App', () => {
     expect(app).toBeTruthy();
   });
 
-  it('should render the under construction landing page and eBay link', async () => {
+  it('should render the under construction landing page and eBay link at root route', async () => {
     const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/');
     await fixture.whenStable();
     const compiled = fixture.nativeElement as HTMLElement;
 
@@ -44,8 +49,22 @@ describe('App', () => {
     expect(compiled.querySelector('app-footer')).toBeTruthy();
   });
 
-  it('should have no AXE accessibility violations', async () => {
+  it('should lazy-load the admin dashboard at /dashboard', async () => {
     const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/dashboard');
+    await fixture.whenStable();
+
+    const compiled = fixture.nativeElement as HTMLElement;
+    expect(compiled.querySelector('app-dashboard')).toBeTruthy();
+    expect(compiled.querySelector('h1')?.textContent).toContain('California Scents Products');
+    expect(compiled.querySelector('app-footer')).toBeTruthy();
+  });
+
+  it('should have no AXE accessibility violations on root route', async () => {
+    const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/');
     await fixture.whenStable();
 
     await expectNoA11yViolations(fixture.nativeElement as HTMLElement);
