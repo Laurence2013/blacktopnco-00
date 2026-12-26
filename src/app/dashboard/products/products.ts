@@ -1,13 +1,9 @@
-import { AsyncPipe, CurrencyPipe } from '@angular/common';
-import { Component, effect, ElementRef, inject, signal, viewChild } from '@angular/core';
-import { Observable } from 'rxjs';
-import { CaliforniaScentsProduct } from '../../interfaces/california-scents.interface';
-import { ProductService } from '../product.service';
+import { Component, effect, ElementRef, signal, viewChild } from '@angular/core';
 import { ProductFormComponent } from './product-form/product-form';
 
 @Component({
   selector: 'app-products',
-  imports: [AsyncPipe, CurrencyPipe, ProductFormComponent],
+  imports: [ProductFormComponent],
   templateUrl: './products.html',
   styleUrl: './products.css',
   host: {
@@ -15,9 +11,8 @@ import { ProductFormComponent } from './product-form/product-form';
   },
 })
 export class ProductsComponent {
-  private readonly productService = inject(ProductService);
+  // TODO: Connect RxJS data service here to load product catalogue management data.
 
-  protected readonly products$: Observable<CaliforniaScentsProduct[]> = this.productService.getAllProducts();
   protected readonly isCreateModalOpen = signal(false);
 
   private readonly addProductButton = viewChild<ElementRef<HTMLButtonElement>>('addProductButton');
@@ -29,13 +24,6 @@ export class ProductsComponent {
         this.modalDialog()?.nativeElement.focus();
       }
     });
-  }
-
-  protected formatLabel(value: string): string {
-    return value
-      .split('_')
-      .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-      .join(' ');
   }
 
   protected openCreateModal(): void {
