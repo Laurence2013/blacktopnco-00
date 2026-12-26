@@ -1,5 +1,6 @@
 import { Component, effect, ElementRef, signal, viewChild } from '@angular/core';
 import { ProductFormComponent } from './product-form/product-form';
+import { ProductService } from '../services/products/product.service';
 
 @Component({
   selector: 'app-products',
