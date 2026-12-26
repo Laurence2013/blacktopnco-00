@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { firstValueFrom } from 'rxjs';
-import { MOCK_CALIFORNIA_SCENTS_PRODUCTS } from '../data/california-scents.mock';
+import { MOCK_CALIFORNIA_SCENTS_PRODUCTS } from '../../../data/california-scents.mock';
 import { ProductService } from './product.service';
 
 describe('ProductService', () => {
@@ -16,7 +16,7 @@ describe('ProductService', () => {
   });
 
   it('returns all mock California Scents products as an Observable', async () => {
-    const products = await firstValueFrom(service.getAllProducts());
+    const products = await firstValueFrom(service.getAllCaliforniaScents());
 
     expect(products).toHaveLength(MOCK_CALIFORNIA_SCENTS_PRODUCTS.length);
     expect(products.map((product) => product.id)).toEqual(

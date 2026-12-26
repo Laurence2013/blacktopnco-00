@@ -1,5 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { of } from 'rxjs';
+import { MOCK_CALIFORNIA_SCENTS_PRODUCTS } from '../../data/california-scents.mock';
 import { expectNoA11yViolations } from '../../testing/axe.helper';
+import { ProductService } from '../services/products/product.service';
 import { ProductsComponent } from './products';
 
 describe('ProductsComponent', () => {
@@ -14,15 +17,43 @@ describe('ProductsComponent', () => {
     await fixture.whenStable();
   });
 
-  it('renders heading, Add New Product button, and bare-bone placeholder section', () => {
+  it('renders heading, Add New Product button, and full-width California Scents count row', () => {
     const compiled = fixture.nativeElement as HTMLElement;
 
     expect(compiled.querySelector('h1')?.textContent?.trim()).toBe('Products');
     expect(compiled.querySelector('button.add-product-btn')?.textContent?.trim()).toBe(
       'Add New Product',
     );
-    expect(compiled.querySelector('.placeholder-card')).toBeTruthy();
     expect(compiled.querySelector('[role="dialog"]')).toBeNull();
+
+    const brandRow = compiled.querySelector('.brand-row');
+    expect(brandRow).toBeTruthy();
+    expect(brandRow?.querySelector('.brand-row-name')?.textContent?.trim()).toBe(
+      'California Scents',
+    );
+    expect(brandRow?.querySelector('.count-value')?.textContent?.trim()).toBe(
+      String(MOCK_CALIFORNIA_SCENTS_PRODUCTS.length),
+    );
+    expect(brandRow?.querySelector('.count-label')?.textContent?.trim()).toBe('products');
+  });
+
+  it('hides the California Scents row when there are no products', async () => {
+    TestBed.resetTestingModule();
+    await TestBed.configureTestingModule({
+      imports: [ProductsComponent],
+      providers: [
+        {
+          provide: ProductService,
+          useValue: { getAllCaliforniaScents: () => of([]) },
+        },
+      ],
+    }).compileComponents();
+
+    const emptyFixture = TestBed.createComponent(ProductsComponent);
+    await emptyFixture.whenStable();
+
+    const compiled = emptyFixture.nativeElement as HTMLElement;
+    expect(compiled.querySelector('.brand-row')).toBeNull();
   });
 
   it('opens the modal dialog with ProductFormComponent and closes on Cancel', async () => {

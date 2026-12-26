@@ -11,8 +11,7 @@ export class ProductService {
       specs: { ...product.specs, scentProfile: [...product.specs.scentProfile] },
     })),
   );
-
-  public getAllCaliforniaScents(): Observable<CaliforniaScentsProduct[]> {
+  public getAllCaliforniaScents() {
     return this.productCaliforniaScents.asObservable();
   }
 }

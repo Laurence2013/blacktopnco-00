@@ -1,10 +1,11 @@
-import { Component, effect, ElementRef, signal, viewChild } from '@angular/core';
+import { AsyncPipe } from '@angular/common';
+import { Component, effect, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { ProductFormComponent } from './product-form/product-form';
 import { ProductService } from '../services/products/product.service';
 
 @Component({
   selector: 'app-products',
-  imports: [ProductFormComponent],
+  imports: [AsyncPipe, ProductFormComponent],
   templateUrl: './products.html',
   styleUrl: './products.css',
   host: {
@@ -12,12 +13,13 @@ import { ProductService } from '../services/products/product.service';
   },
 })
 export class ProductsComponent {
-  // TODO: Connect RxJS data service here to load product catalogue management data.
-
-  protected readonly isCreateModalOpen = signal(false);
-
+  private readonly productService = inject(ProductService);
   private readonly addProductButton = viewChild<ElementRef<HTMLButtonElement>>('addProductButton');
   private readonly modalDialog = viewChild<ElementRef<HTMLElement>>('modalDialog');
+
+  protected readonly californiaScents$ = this.productService.getAllCaliforniaScents();
+  protected readonly isCreateModalOpen = signal(false);
+
 
   public constructor() {
     effect(() => {

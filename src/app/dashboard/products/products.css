@@ -48,29 +48,46 @@
   outline-offset: 2px;
 }
 
-.tab-placeholders {
-  display: grid;
+.brand-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   gap: 1rem;
-}
-
-.placeholder-card {
-  padding: 1.25rem;
+  width: 100%;
+  padding: 1.125rem 1.25rem;
   border-radius: 0.75rem;
   border: 1px solid rgba(255, 255, 255, 0.12);
   background-color: #13161b;
 }
 
-.placeholder-title {
-  margin: 0 0 0.375rem;
+.brand-row-name {
+  margin: 0;
   font-size: 1.0625rem;
   font-weight: 600;
   color: #f8fafc;
 }
 
-.placeholder-text {
+.brand-row-count {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.375rem;
   margin: 0;
+  padding: 0.25rem 0.75rem;
+  border-radius: 9999px;
+  background-color: rgba(245, 158, 11, 0.14);
+  border: 1px solid rgba(253, 230, 138, 0.3);
+  color: #fde68a;
   font-size: 0.875rem;
-  color: #cbd5e1;
+  font-weight: 600;
+}
+
+.count-value {
+  font-variant-numeric: tabular-nums;
+}
+
+.count-label {
+  color: #e2e8f0;
+  font-weight: 500;
 }
 
 .modal-backdrop {
