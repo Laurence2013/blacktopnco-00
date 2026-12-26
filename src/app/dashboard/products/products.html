@@ -12,14 +12,84 @@
     </button>
   </header>
 
-  <div class="tab-placeholders">
-    <section class="placeholder-card" aria-labelledby="products-placeholder-heading">
-      <h2 id="products-placeholder-heading" class="placeholder-title">Product Catalogue</h2>
-      <p class="placeholder-text">
-        Placeholder section ready for future product catalogue management.
-      </p>
-    </section>
-  </div>
+  @if (products$ | async; as products) {
+    @if (products.length > 0) {
+      <ul class="product-list" aria-label="Product catalogue">
+        @for (product of products; track product.id) {
+          <li>
+            <article class="product-card">
+          <div class="product-card-header">
+            <div class="product-title-group">
+              <h2 class="product-name">{{ product.name }}</h2>
+              <p class="product-meta">
+                {{ product.brand }} &middot; {{ formatLabel(product.subCategory) }}
+                @if (product.sku) {
+                  &middot; SKU: {{ product.sku }}
+                }
+              </p>
+            </div>
+            <div class="product-badges">
+              <span
+                class="status-badge"
+                [class.status-published]="product.status === 'published'"
+                [class.status-draft]="product.status === 'draft'"
+              >
+                {{ formatLabel(product.status) }}
+              </span>
+              <span
+                class="stock-badge"
+                [class.stock-in]="product.inStock"
+                [class.stock-out]="!product.inStock"
+              >
+                @if (product.inStock) {
+                  In stock ({{ product.stockQty }})
+                } @else {
+                  Out of stock
+                }
+              </span>
+            </div>
+          </div>
+
+          <p class="product-summary">{{ product.summary }}</p>
+
+          <dl class="product-details">
+            <div class="detail-item">
+              <dt>Price</dt>
+              <dd>{{ product.priceGbp | currency: 'GBP' }}</dd>
+            </div>
+            <div class="detail-item">
+              <dt>Size</dt>
+              <dd>{{ product.unitSizeValue }} {{ product.unitSizeLabel }}</dd>
+            </div>
+            <div class="detail-item">
+              <dt>Fulfillment</dt>
+              <dd>{{ formatLabel(product.fulfillmentType) }}</dd>
+            </div>
+            <div class="detail-item">
+              <dt>Longevity</dt>
+              <dd>{{ product.specs.longevityDays }} days</dd>
+            </div>
+            <div class="detail-item">
+              <dt>Strength</dt>
+              <dd>{{ product.specs.strengthRating }} / 5</dd>
+            </div>
+          </dl>
+
+          @if (product.specs.scentProfile.length > 0) {
+            <ul class="scent-list" aria-label="Scent profile">
+              @for (scent of product.specs.scentProfile; track scent) {
+                <li class="scent-tag">{{ scent }}</li>
+              }
+            </ul>
+          }
+            </article>
+          </li>
+        }
+      </ul>
+    } @else {
+      <p class="empty-state">No products found.</p>
+    }
+  }
 
   @if (isCreateModalOpen()) {
     <div class="modal-backdrop" (click)="onBackdropClick($event)">
