@@ -25,7 +25,11 @@ describe('App', () => {
     await fixture.whenStable();
     const compiled = fixture.nativeElement as HTMLElement;
 
-    expect(compiled.querySelector('h1')?.textContent).toContain('We are under construction');
+    expect(compiled.querySelector('app-header')).toBeTruthy();
+    expect(compiled.querySelector('app-header h1')?.textContent?.trim()).toBe('BlackTop & Co');
+    expect(compiled.querySelector('app-landing h1')?.textContent).toContain(
+      'We are under construction',
+    );
     expect(compiled.querySelector('.description')?.textContent).toContain(
       'Please go to our eBay page to see our products',
     );
@@ -57,9 +61,10 @@ describe('App', () => {
 
     const compiled = fixture.nativeElement as HTMLElement;
     expect(router.url).toBe('/dashboard/ledger');
+    expect(compiled.querySelector('app-header')).toBeTruthy();
     expect(compiled.querySelector('app-dashboard')).toBeTruthy();
     expect(compiled.querySelector('app-ledger')).toBeTruthy();
-    expect(compiled.querySelector('h1')?.textContent?.trim()).toBe('Ledger');
+    expect(compiled.querySelector('app-ledger h1')?.textContent?.trim()).toBe('Ledger');
     expect(compiled.querySelector('app-footer')).toBeTruthy();
 
     await expectNoA11yViolations(compiled);

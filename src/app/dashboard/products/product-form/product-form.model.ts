@@ -1,12 +1,12 @@
 import {
   AirFreshenerFormat,
   CaliforniaScentsProduct,
-} from '../../interfaces/california-scents.interface';
+} from '../../../interfaces/california-scents.interface';
 import {
   FulfillmentType,
   ProductCondition,
   ProductStatus,
-} from '../../interfaces/product.interface';
+} from '../../../interfaces/product.interface';
 
 export interface ProductFormModel {
   id: string;
