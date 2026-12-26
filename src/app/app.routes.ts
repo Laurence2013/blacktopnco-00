@@ -30,8 +30,20 @@ export const routes: Routes = [
       },
       {
         path: 'products',
-        loadComponent: () =>
-          import('./dashboard/products/products').then((m) => m.ProductsComponent),
+        children: [
+          {
+            path: '',
+            loadComponent: () =>
+              import('./dashboard/products/products').then((m) => m.ProductsComponent),
+          },
+          {
+            path: 'california-scents',
+            loadComponent: () =>
+              import('./dashboard/products/product/california-scents/california-scents').then(
+                (m) => m.CaliforniaScentsComponent,
+              ),
+          },
+        ],
       },
     ],
   },

@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 import { MOCK_CALIFORNIA_SCENTS_PRODUCTS } from '../../data/california-scents.mock';
 import { expectNoA11yViolations } from '../../testing/axe.helper';
@@ -11,6 +12,7 @@ describe('ProductsComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [ProductsComponent],
+      providers: [provideRouter([])],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ProductsComponent);
@@ -26,8 +28,9 @@ describe('ProductsComponent', () => {
     );
     expect(compiled.querySelector('[role="dialog"]')).toBeNull();
 
-    const brandRow = compiled.querySelector('.brand-row');
+    const brandRow = compiled.querySelector<HTMLAnchorElement>('a.brand-row');
     expect(brandRow).toBeTruthy();
+    expect(brandRow?.getAttribute('href')).toBe('/california-scents');
     expect(brandRow?.querySelector('.brand-row-name')?.textContent?.trim()).toBe(
       'California Scents',
     );
@@ -42,6 +45,7 @@ describe('ProductsComponent', () => {
     await TestBed.configureTestingModule({
       imports: [ProductsComponent],
       providers: [
+        provideRouter([]),
         {
           provide: ProductService,
           useValue: { getAllCaliforniaScents: () => of([]) },

@@ -46,6 +46,10 @@ describe('DashboardComponent', () => {
     await router.navigateByUrl('/dashboard/products');
     await fixture.whenStable();
     expect(router.url).toBe('/dashboard/products');
+
+    await router.navigateByUrl('/dashboard/products/california-scents');
+    await fixture.whenStable();
+    expect(router.url).toBe('/dashboard/products/california-scents');
   });
 
   it('has no AXE accessibility violations', async () => {

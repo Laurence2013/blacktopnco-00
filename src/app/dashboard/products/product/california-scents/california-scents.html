@@ -1,0 +1,95 @@
+<section class="feature-view" aria-labelledby="california-scents-heading">
+  <header class="feature-header">
+    <div class="header-group">
+      <a class="back-link" routerLink="..">&larr; Back to Products</a>
+      <h1 id="california-scents-heading" class="feature-title">California Scents</h1>
+    </div>
+  </header>
+
+  @if (products$ | async; as products) {
+    @if (products.length > 0) {
+      <ul class="product-list" aria-label="California Scents products">
+        @for (product of products; track product.id) {
+          <li>
+            <article class="product-card">
+              <div class="product-card-header">
+                <div class="product-title-group">
+                  <h2 class="product-name">{{ product.name }}</h2>
+                  <p class="product-meta">
+                    {{ formatLabel(product.subCategory) }}
+                    @if (product.sku) {
+                      &middot; SKU: {{ product.sku }}
+                    }
+                    @if (product.mpn) {
+                      &middot; MPN: {{ product.mpn }}
+                    }
+                  </p>
+                </div>
+
+                <div class="product-badges">
+                  <span
+                    class="badge"
+                    [class.badge-published]="product.status === 'published'"
+                    [class.badge-draft]="product.status === 'draft'"
+                  >
+                    {{ formatLabel(product.status) }}
+                  </span>
+                  <span
+                    class="badge"
+                    [class.badge-in-stock]="product.inStock"
+                    [class.badge-out-of-stock]="!product.inStock"
+                  >
+                    @if (product.inStock) {
+                      In stock ({{ product.stockQty }})
+                    } @else {
+                      Out of stock
+                    }
+                  </span>
+                </div>
+              </div>
+
+              <p class="product-summary">{{ product.summary }}</p>
+
+              <dl class="product-details">
+                <div class="detail-item">
+                  <dt>Price</dt>
+                  <dd>{{ product.priceGbp | currency: 'GBP' }}</dd>
+                </div>
+                <div class="detail-item">
+                  <dt>Size</dt>
+                  <dd>{{ product.unitSizeValue }} {{ product.unitSizeLabel }}</dd>
+                </div>
+                <div class="detail-item">
+                  <dt>Fulfillment</dt>
+                  <dd>{{ formatLabel(product.fulfillmentType) }}</dd>
+                </div>
+                <div class="detail-item">
+                  <dt>Longevity</dt>
+                  <dd>{{ product.specs.longevityDays }} days</dd>
+                </div>
+                <div class="detail-item">
+                  <dt>Strength</dt>
+                  <dd>{{ product.specs.strengthRating }} / 5</dd>
+                </div>
+                <div class="detail-item">
+                  <dt>Spill Proof</dt>
+                  <dd>{{ product.specs.spillProof ? 'Yes' : 'No' }}</dd>
+                </div>
+              </dl>
+
+              @if (product.specs.scentProfile.length > 0) {
+                <ul class="scent-list" aria-label="Scent profile">
+                  @for (scent of product.specs.scentProfile; track scent) {
+                    <li class="scent-tag">{{ scent }}</li>
+                  }
+                </ul>
+              }
+            </article>
+          </li>
+        }
+      </ul>
+    } @else {
+      <p class="empty-state">No California Scents products found.</p>
+    }
+  }
+</section>

@@ -1,11 +1,12 @@
 import { AsyncPipe } from '@angular/common';
 import { Component, effect, ElementRef, inject, signal, viewChild } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { ProductFormComponent } from './product-form/product-form';
 import { ProductService } from '../services/products/product.service';
 
 @Component({
   selector: 'app-products',
-  imports: [AsyncPipe, ProductFormComponent],
+  imports: [AsyncPipe, RouterLink, ProductFormComponent],
   templateUrl: './products.html',
   styleUrl: './products.css',
   host: {

@@ -58,6 +58,20 @@
   border-radius: 0.75rem;
   border: 1px solid rgba(255, 255, 255, 0.12);
   background-color: #13161b;
+  text-decoration: none;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+
+.brand-row:hover {
+  background-color: #191d24;
+  border-color: rgba(253, 230, 138, 0.35);
+}
+
+.brand-row:focus-visible {
+  outline: 3px solid #f59e0b;
+  outline-offset: 2px;
 }
 
 .brand-row-name {

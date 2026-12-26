@@ -14,13 +14,13 @@
 
   @if (californiaScents$ | async; as products) {
     @if (products.length > 0) {
-      <section class="brand-row" aria-labelledby="california-scents-heading">
-        <h2 id="california-scents-heading" class="brand-row-name">California Scents</h2>
-        <p class="brand-row-count">
+      <a class="brand-row" routerLink="california-scents">
+        <span class="brand-row-name">California Scents</span>
+        <span class="brand-row-count">
           <span class="count-value">{{ products.length }}</span>
           <span class="count-label">{{ products.length === 1 ? 'product' : 'products' }}</span>
-        </p>
-      </section>
+        </span>
+      </a>
     }
   }
 
