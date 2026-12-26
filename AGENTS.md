@@ -64,4 +64,4 @@ You are an expert in TypeScript, Angular, and scalable web application developme
 
 ## Ignore archived files
 
-- Ignore all files inside docs/archive/ unless explicitly referenced—they contain superseded specs.
+- Ignore all files inside docs/archive-00/ unless explicitly referenced—they contain superseded specs.

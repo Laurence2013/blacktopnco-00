@@ -23,6 +23,16 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./dashboard/pro-formas/pro-formas').then((m) => m.ProFormasComponent),
       },
+      {
+        path: 'suppliers',
+        loadComponent: () =>
+          import('./dashboard/suppliers/suppliers').then((m) => m.SuppliersComponent),
+      },
+      {
+        path: 'products',
+        loadComponent: () =>
+          import('./dashboard/products/products').then((m) => m.ProductsComponent),
+      },
     ],
   },
 ];

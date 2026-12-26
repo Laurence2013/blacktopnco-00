@@ -12,7 +12,7 @@ describe('DashboardComponent', () => {
     }).compileComponents();
   });
 
-  it('renders Ledger and Pro formas nav links and omits Suppliers and Products', async () => {
+  it('renders Ledger, Pro formas, Suppliers, and Products nav links', async () => {
     const fixture = TestBed.createComponent(DashboardComponent);
     await fixture.whenStable();
 
@@ -20,24 +20,28 @@ describe('DashboardComponent', () => {
     const navLinks = Array.from(compiled.querySelectorAll<HTMLAnchorElement>('nav a'));
     const linkTexts = navLinks.map((link) => link.textContent?.trim());
 
-    expect(linkTexts).toEqual(['Ledger', 'Pro formas']);
-    expect(compiled.textContent).not.toContain('Suppliers');
-    expect(compiled.textContent).not.toContain('Products');
+    expect(linkTexts).toEqual(['Ledger', 'Pro formas', 'Suppliers', 'Products']);
   });
 
-  it('redirects /dashboard to /dashboard/ledger and navigates between child routes', async () => {
+  it('redirects /dashboard to /dashboard/ledger and navigates between all child routes', async () => {
     const router = TestBed.inject(Router);
     const fixture = TestBed.createComponent(DashboardComponent);
 
     await router.navigateByUrl('/dashboard');
     await fixture.whenStable();
-
     expect(router.url).toBe('/dashboard/ledger');
 
     await router.navigateByUrl('/dashboard/pro-formas');
     await fixture.whenStable();
-
     expect(router.url).toBe('/dashboard/pro-formas');
+
+    await router.navigateByUrl('/dashboard/suppliers');
+    await fixture.whenStable();
+    expect(router.url).toBe('/dashboard/suppliers');
+
+    await router.navigateByUrl('/dashboard/products');
+    await fixture.whenStable();
+    expect(router.url).toBe('/dashboard/products');
   });
 
   it('has no AXE accessibility violations', async () => {
