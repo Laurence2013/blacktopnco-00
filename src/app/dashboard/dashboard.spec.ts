@@ -17,6 +17,10 @@ describe('DashboardComponent', () => {
     await fixture.whenStable();
 
     const compiled = fixture.nativeElement as HTMLElement;
+    const railHeading = compiled.querySelector('.rail-heading')?.textContent;
+    expect(railHeading).toContain('Admin');
+    expect(railHeading).toContain('Dashboard');
+
     const navLinks = Array.from(compiled.querySelectorAll<HTMLAnchorElement>('nav a'));
     const linkTexts = navLinks.map((link) => link.textContent?.trim());
 

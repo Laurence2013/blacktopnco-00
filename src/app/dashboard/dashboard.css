@@ -21,13 +21,35 @@
 }
 
 .rail-heading {
-  margin: 0 0 1rem;
-  padding: 0 0.75rem;
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 1.25rem;
+  padding: 0.625rem 0.75rem;
+  border-radius: 0.5rem;
+  background-color: rgba(245, 158, 11, 0.12);
+  border: 1px solid rgba(253, 230, 138, 0.28);
+  border-left: 3px solid #f59e0b;
+}
+
+.rail-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.125rem 0.4375rem;
+  border-radius: 0.25rem;
+  background-color: #fde68a;
+  color: #0b0d10;
+  font-size: 0.6875rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #cbd5e1;
+}
+
+.rail-title {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #f8fafc;
 }
 
 .rail-list {
