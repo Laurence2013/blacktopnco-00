@@ -49,16 +49,20 @@ describe('App', () => {
     expect(compiled.querySelector('app-footer')).toBeTruthy();
   });
 
-  it('should lazy-load the admin dashboard at /dashboard', async () => {
+  it('should lazy-load the dashboard shell and default to /dashboard/ledger', async () => {
     const fixture = TestBed.createComponent(App);
     const router = TestBed.inject(Router);
     await router.navigateByUrl('/dashboard');
     await fixture.whenStable();
 
     const compiled = fixture.nativeElement as HTMLElement;
+    expect(router.url).toBe('/dashboard/ledger');
     expect(compiled.querySelector('app-dashboard')).toBeTruthy();
-    expect(compiled.querySelector('h1')?.textContent).toContain('California Scents Products');
+    expect(compiled.querySelector('app-ledger')).toBeTruthy();
+    expect(compiled.querySelector('h1')?.textContent?.trim()).toBe('Ledger');
     expect(compiled.querySelector('app-footer')).toBeTruthy();
+
+    await expectNoA11yViolations(compiled);
   });
 
   it('should have no AXE accessibility violations on root route', async () => {

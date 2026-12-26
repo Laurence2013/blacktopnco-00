@@ -1,66 +1,47 @@
 # Dashboard Feature Specification
 
 ## Goal
-Build the admin dashboard container (`DashboardComponent`) wired to `ProductDataService` for managing `CaliforniaScentsProduct` records (list, create, update, delete) with mock data ready to swap for Firestore later.
+Build a bare-bone `Dashboard` navigation shell hosting two standalone child feature components: `LedgerComponent` and `ProFormasComponent`. Keep everything minimal boilerplate in this phase—no live API fetching, services, or data logic yet.
+
+## Scope Guardrails
+- **Included now:** `Dashboard` shell layout, child routing, bare-bone `LedgerComponent`, and bare-bone `ProFormasComponent`.
+- **Excluded for now:** `Suppliers` and `Products` (no nav links, routes, or stub components).
+- **Deferred:** Live Google Sheets API fetching, RxJS data services, `HttpClient` calls, and Zod validation.
 
 ## Architecture & Component Boundaries
-- **Smart Container (`DashboardComponent`):**
-  - Injects `ProductDataService` using `inject()`.
-  - Consumes `products$` directly in the template via the `async` pipe (e.g., `@if (products$ | async; as products)`).
-  - Handles dialog lifecycle and invokes `create()`, `update()`, and `delete()` on `ProductDataService`.
-  - Cleans up any unavoidable action/dialog subscriptions with `takeUntilDestroyed()`.
-  - Avoids nested `.subscribe()` calls and never copies emitted arrays into local properties.
-- **Presentational Form (`ProductFormComponent`):**
-  - Uses Signal Forms (`@angular/forms/signals`) per `AGENTS.md`.
-  - Receives an optional product via `input()` when editing and emits a plain object payload (POJO) via `output()` on submit.
-  - Does **not** call `ProductDataService` directly or duplicate Zod validation logic—runtime `safeParse` validation stays inside `ProductDataService`.
-- **UI State (Signals Only):**
-  - Keep local view state in Signals (`signal()` / `computed()`):
-    - Dialog open/closed state
-    - Active mode (`'create' | 'edit'`) and currently selected product
-    - User-facing error message when a service call throws (e.g., duplicate ID, negative price, or mismatched `subCategory` / `specs.format`)
-    - In-flight submitting state (disable submit button while pending)
+- **Standalone only:** Do not create or use `@NgModule`.
+- **Change detection:** Use `ChangeDetectionStrategy.OnPush`.
+- **Lazy-loaded routing:** Use `loadComponent` for child routes under `dashboard`:
+  - `path: ''` → redirect to `'ledger'` (`pathMatch: 'full'`)
+  - `path: 'ledger'` → `LedgerComponent`
+  - `path: 'pro-formas'` → `ProFormasComponent`
 
-## Data Fields to Display
-For each `CaliforniaScentsProduct` row or card, display:
-- `name` (e.g., Coronado Cherry)
-- `subCategory` (format: `canister`, `vent_stick`, `hanging`, `spray`, `diffuser`, `pouch`, `plug_in`)
-- `priceGbp`
-- `stockQty` (and `inStock` indicator)
-- `status` (`draft` | `published`)
-- Row actions: **Edit**, **Delete**
+## Layout & Content
+- **Left navigation rail:** Internal links using `routerLink` and `routerLinkActive`:
+  - `Ledger` → `ledger`
+  - `Pro formas` → `pro-formas`
+- **Right main content area:** `<router-outlet>` rendering the active child component.
+- **Updates: 26-12-26, 11:28
+	- 1. Centerise the code snippet 'div class="dashboard-shell">...', so it aligns with the footer, which is in the middle
 
-## Error Handling
-- Catch errors emitted by `ProductDataService` (`create`, `update`, `delete`) and surface a clear, accessible error banner (`role="alert"`).
-- On failure, leave the displayed product list unchanged and keep the form open (when creating/editing) so the user can fix the input.
+### `LedgerComponent` (Boilerplate)
+- Heading: `Ledger`
+- External link (`target="_blank" rel="noopener noreferrer"`): `Open in Google Sheets` → `https://docs.google.com/spreadsheets/d/1o15uwdAEsj-yQj6OJkh-A7DJNfXb7NBjb5AgSWqW-Z4/edit`
+- Placeholder sections for future tabs: `master-cashbook-00` and `supplier-invoices-00`
+- `// TODO:` comment noting where the RxJS data service will connect later.
 
-## Accessibility Requirements
-- Ensure all form inputs have associated labels, error banners use `role="alert"`, and icon-only action buttons have explicit `aria-label` attributes.
-- Manage keyboard focus when opening and closing the add/edit dialog.
+### `ProFormasComponent` (Boilerplate)
+- Heading: `Pro formas`
+- External link (`target="_blank" rel="noopener noreferrer"`): `Open in Google Sheets` → `https://docs.google.com/spreadsheets/d/1HqWIrwa-EwRtBch1pUgKWaMsZUiRvVOy9WqSrdtnbhM/edit?gid=0#gid=0`
+- Placeholder sections for future tabs: `Inputs` and `Unit Economics`
+- `// TODO:` comment noting where the RxJS data service will connect later.
 
-## Behavioral Test Scenarios (Vitest)
-Write behavioral component tests against the rendered UI (prefer querying by ARIA role/text where possible):
+## Verification (Vitest)
+- `ng build` passes with no compiler or strict template errors.
+- Smoke tests confirm:
+  - `Dashboard` renders `Ledger` and `Pro formas` nav links, and omits `Suppliers` and `Products`.
+  - `LedgerComponent` renders its heading, both tab placeholders, and the correct Google Sheets URL.
+  - `ProFormasComponent` renders its heading, both tab placeholders, and the correct Google Sheets URL.
+```[cite: 2]
 
-1. **Initial Load**
-   - *Given* the seeded mock products exist in `ProductDataService`,
-   - *When* the dashboard renders,
-   - *Then* each product's `name`, `subCategory`, `priceGbp`, `stockQty`, and `status` are visible.
-2. **Create Product (Success)**
-   - *Given* the user opens the Add Product dialog and submits a valid `CaliforniaScentsProduct` payload,
-   - *When* `productDataService.create()` succeeds,
-   - *Then* the dialog closes and the new product appears in the list without a manual refresh.
-3. **Update Product (Success)**
-   - *Given* an existing product is displayed,
-   - *When* the user clicks Edit, modifies a field, and submits a valid payload,
-   - *Then* `productDataService.update()` is called with the updated POJO and the updated values render in the list.
-4. **Validation Failure**
-   - *Given* the user submits an invalid payload (e.g., negative `priceGbp` or mismatched `subCategory` and `specs.format`),
-   - *When* `create()` or `update()` emits an error,
-   - *Then* an accessible error alert is shown and the existing product list remains unchanged.
-5. **Delete Product**
-   - *Given* a product is displayed,
-   - *When* the user clicks Delete,
-   - *Then* `productDataService.delete(id)` is called and the item is removed from the list.
-
-## Verification
-After implementing the components and specs, run `ng test` and confirm all Vitest unit and integration specs pass.
+Once that file is saved in `./docs/dashboard.md`, your existing `AGENTS.md` pointer (*"For dashboard UI requirements, follow `docs/dashboard.md`."*) will automatically line up with the new bare-bone design[cite: 2].
