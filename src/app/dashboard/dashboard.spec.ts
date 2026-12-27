@@ -12,7 +12,7 @@ describe('DashboardComponent', () => {
     }).compileComponents();
   });
 
-  it('renders Finance and Operations nav links', async () => {
+  it('renders Overview, Finance, Operations, and Community nav links', async () => {
     const fixture = TestBed.createComponent(DashboardComponent);
     await fixture.whenStable();
 
@@ -24,7 +24,7 @@ describe('DashboardComponent', () => {
     const navLinks = Array.from(compiled.querySelectorAll<HTMLAnchorElement>('nav a'));
     const linkTexts = navLinks.map((link) => link.textContent?.trim());
 
-    expect(linkTexts).toEqual(['Finance', 'Operations']);
+    expect(linkTexts).toEqual(['Overview', 'Finance', 'Operations', 'Community']);
   });
 
   it('redirects /dashboard to /dashboard/finance/ledger and navigates between all child routes', async () => {
@@ -34,6 +34,10 @@ describe('DashboardComponent', () => {
     await router.navigateByUrl('/dashboard');
     await fixture.whenStable();
     expect(router.url).toBe('/dashboard/finance/ledger');
+
+    await router.navigateByUrl('/dashboard/overview');
+    await fixture.whenStable();
+    expect(router.url).toBe('/dashboard/overview');
 
     await router.navigateByUrl('/dashboard/finance/pro-formas');
     await fixture.whenStable();
@@ -62,6 +66,22 @@ describe('DashboardComponent', () => {
     await router.navigateByUrl('/dashboard/operations/categories-attributes');
     await fixture.whenStable();
     expect(router.url).toBe('/dashboard/operations/categories-attributes');
+
+    await router.navigateByUrl('/dashboard/community');
+    await fixture.whenStable();
+    expect(router.url).toBe('/dashboard/community/review-ratings');
+
+    await router.navigateByUrl('/dashboard/community/comments');
+    await fixture.whenStable();
+    expect(router.url).toBe('/dashboard/community/comments');
+
+    await router.navigateByUrl('/dashboard/community/moderate-queue');
+    await fixture.whenStable();
+    expect(router.url).toBe('/dashboard/community/moderate-queue');
+
+    await router.navigateByUrl('/dashboard/community/users');
+    await fixture.whenStable();
+    expect(router.url).toBe('/dashboard/community/users');
   });
 
   it('has no AXE accessibility violations', async () => {

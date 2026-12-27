@@ -1,0 +1,52 @@
+<section class="feature-view" aria-labelledby="community-heading">
+  <header class="feature-header">
+    <h1 id="community-heading" class="feature-title">Community</h1>
+  </header>
+
+  <nav class="sub-nav" aria-label="Community sections">
+    <ul class="sub-nav-list">
+      <li>
+        <a
+          class="sub-nav-link"
+          routerLink="review-ratings"
+          routerLinkActive="sub-nav-link-active"
+          ariaCurrentWhenActive="page"
+        >
+          Review &amp; Ratings
+        </a>
+      </li>
+      <li>
+        <a
+          class="sub-nav-link"
+          routerLink="comments"
+          routerLinkActive="sub-nav-link-active"
+          ariaCurrentWhenActive="page"
+        >
+          Comments
+        </a>
+      </li>
+      <li>
+        <a
+          class="sub-nav-link"
+          routerLink="moderate-queue"
+          routerLinkActive="sub-nav-link-active"
+          ariaCurrentWhenActive="page"
+        >
+          Moderate Queue
+        </a>
+      </li>
+      <li>
+        <a
+          class="sub-nav-link"
+          routerLink="users"
+          routerLinkActive="sub-nav-link-active"
+          ariaCurrentWhenActive="page"
+        >
+          Users
+        </a>
+      </li>
+    </ul>
+  </nav>
+
+  <router-outlet />
+</section>

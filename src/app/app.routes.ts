@@ -15,6 +15,11 @@ export const routes: Routes = [
         pathMatch: 'full',
       },
       {
+        path: 'overview',
+        loadComponent: () =>
+          import('./dashboard/overview/overview').then((m) => m.OverviewComponent),
+      },
+      {
         path: 'finance',
         loadComponent: () => import('./dashboard/finance/finance').then((m) => m.FinanceComponent),
         children: [
@@ -89,6 +94,42 @@ export const routes: Routes = [
               import('./dashboard/operations/categories-attributes/categories-attributes').then(
                 (m) => m.CategoriesAttributesComponent,
               ),
+          },
+        ],
+      },
+      {
+        path: 'community',
+        loadComponent: () =>
+          import('./dashboard/community/community').then((m) => m.CommunityComponent),
+        children: [
+          {
+            path: '',
+            redirectTo: 'review-ratings',
+            pathMatch: 'full',
+          },
+          {
+            path: 'review-ratings',
+            loadComponent: () =>
+              import('./dashboard/community/review-ratings/review-ratings').then(
+                (m) => m.ReviewRatingsComponent,
+              ),
+          },
+          {
+            path: 'comments',
+            loadComponent: () =>
+              import('./dashboard/community/comments/comments').then((m) => m.CommentsComponent),
+          },
+          {
+            path: 'moderate-queue',
+            loadComponent: () =>
+              import('./dashboard/community/moderate-queue/moderate-queue').then(
+                (m) => m.ModerateQueueComponent,
+              ),
+          },
+          {
+            path: 'users',
+            loadComponent: () =>
+              import('./dashboard/community/users/users').then((m) => m.UsersComponent),
           },
         ],
       },

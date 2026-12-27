@@ -1,0 +1,50 @@
+:host {
+  display: block;
+}
+
+.feature-view {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  max-width: 64rem;
+}
+
+.feature-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.feature-title {
+  margin: 0;
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.tab-placeholders {
+  display: grid;
+  gap: 1rem;
+}
+
+.placeholder-card {
+  padding: 1.25rem;
+  border-radius: 0.75rem;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background-color: #13161b;
+}
+
+.placeholder-title {
+  margin: 0 0 0.375rem;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  color: #f8fafc;
+}
+
+.placeholder-text {
+  margin: 0;
+  font-size: 0.875rem;
+  color: #cbd5e1;
+}
