@@ -25,6 +25,7 @@ describe('App', () => {
     await fixture.whenStable();
     const compiled = fixture.nativeElement as HTMLElement;
 
+    expect(compiled.querySelector('app-storefront')).toBeTruthy();
     expect(compiled.querySelector('app-header')).toBeTruthy();
     expect(compiled.querySelector('app-header h1')?.textContent?.trim()).toBe('BlackTop & Co');
     expect(compiled.querySelector('app-landing h1')?.textContent).toContain(
@@ -53,20 +54,20 @@ describe('App', () => {
     expect(compiled.querySelector('app-footer')).toBeTruthy();
   });
 
-  it('should lazy-load the dashboard shell and default to /dashboard/finance/ledger', async () => {
+  it('should lazy-load the dashboard shell and default to /dashboard/overview without storefront chrome', async () => {
     const fixture = TestBed.createComponent(App);
     const router = TestBed.inject(Router);
     await router.navigateByUrl('/dashboard');
     await fixture.whenStable();
 
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(router.url).toBe('/dashboard/finance/ledger');
-    expect(compiled.querySelector('app-header')).toBeTruthy();
+    expect(router.url).toBe('/dashboard/overview');
+    expect(compiled.querySelector('app-storefront')).toBeNull();
+    expect(compiled.querySelector('app-header')).toBeNull();
+    expect(compiled.querySelector('app-footer')).toBeNull();
     expect(compiled.querySelector('app-dashboard')).toBeTruthy();
-    expect(compiled.querySelector('app-finance')).toBeTruthy();
-    expect(compiled.querySelector('app-ledger')).toBeTruthy();
-    expect(compiled.querySelector('app-ledger h1')?.textContent?.trim()).toBe('Ledger');
-    expect(compiled.querySelector('app-footer')).toBeTruthy();
+    expect(compiled.querySelector('app-overview')).toBeTruthy();
+    expect(compiled.querySelector('app-overview h1')?.textContent?.trim()).toBe('Overview');
 
     await expectNoA11yViolations(compiled);
   });

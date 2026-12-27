@@ -35,17 +35,17 @@ describe('DashboardComponent', () => {
     ]);
   });
 
-  it('redirects /dashboard to /dashboard/finance/ledger and navigates between all child routes', async () => {
+  it('redirects /dashboard to /dashboard/overview and navigates between all child routes', async () => {
     const router = TestBed.inject(Router);
     const fixture = TestBed.createComponent(DashboardComponent);
 
     await router.navigateByUrl('/dashboard');
     await fixture.whenStable();
-    expect(router.url).toBe('/dashboard/finance/ledger');
-
-    await router.navigateByUrl('/dashboard/overview');
-    await fixture.whenStable();
     expect(router.url).toBe('/dashboard/overview');
+
+    await router.navigateByUrl('/dashboard/finance');
+    await fixture.whenStable();
+    expect(router.url).toBe('/dashboard/finance/ledger');
 
     await router.navigateByUrl('/dashboard/finance/pro-formas');
     await fixture.whenStable();

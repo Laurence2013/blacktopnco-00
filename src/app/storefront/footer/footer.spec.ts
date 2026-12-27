@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { Footer } from './footer';
-import { expectNoA11yViolations } from '../testing/axe.helper';
+import { expectNoA11yViolations } from '../../testing/axe.helper';
 
 describe('Footer', () => {
   beforeEach(async () => {

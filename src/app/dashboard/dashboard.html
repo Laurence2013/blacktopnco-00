@@ -1,86 +1,98 @@
-<div class="dashboard-shell">
-  <aside class="dashboard-rail">
-    <p class="rail-heading">
-      <span class="rail-badge">Admin</span>
-      <span class="rail-title">Dashboard</span>
+<header class="admin-header">
+  <div class="admin-header-inner">
+    <p class="admin-brand">
+      <span>BlackTop &amp; Co</span>
+      <span class="admin-tag">Admin</span>
     </p>
-    <nav class="rail-nav" aria-label="Dashboard navigation">
-      <ul class="rail-list">
-        <li>
-          <a
-            class="rail-link"
-            routerLink="overview"
-            routerLinkActive="rail-link-active"
-            ariaCurrentWhenActive="page"
-          >
-            Overview
-          </a>
-        </li>
-        <li>
-          <a
-            class="rail-link"
-            routerLink="finance"
-            routerLinkActive="rail-link-active"
-            ariaCurrentWhenActive="page"
-          >
-            Finance
-          </a>
-        </li>
-        <li>
-          <a
-            class="rail-link"
-            routerLink="operations"
-            routerLinkActive="rail-link-active"
-            ariaCurrentWhenActive="page"
-          >
-            Operations
-          </a>
-        </li>
-        <li>
-          <a
-            class="rail-link"
-            routerLink="community"
-            routerLinkActive="rail-link-active"
-            ariaCurrentWhenActive="page"
-          >
-            Community
-          </a>
-        </li>
-        <li>
-          <a
-            class="rail-link"
-            routerLink="data-n-growth"
-            routerLinkActive="rail-link-active"
-            ariaCurrentWhenActive="page"
-          >
-            Data &amp; Growth
-          </a>
-        </li>
-        <li>
-          <a
-            class="rail-link"
-            routerLink="subscriptions"
-            routerLinkActive="rail-link-active"
-            ariaCurrentWhenActive="page"
-          >
-            Subscriptions
-          </a>
-        </li>
-        <li>
-          <a
-            class="rail-link"
-            routerLink="settings"
-            routerLinkActive="rail-link-active"
-            ariaCurrentWhenActive="page"
-          >
-            Settings
-          </a>
-        </li>
-      </ul>
-    </nav>
-  </aside>
+    <a class="storefront-link" routerLink="/">View Storefront</a>
+  </div>
+</header>
 
-  <main class="dashboard-content">
-    <router-outlet />
-  </main>
+<div class="dashboard-body">
+  <div class="dashboard-shell">
+    <aside class="dashboard-rail">
+      <p class="rail-heading">
+        <span class="rail-badge">Admin</span>
+        <span class="rail-title">Dashboard</span>
+      </p>
+      <nav class="rail-nav" aria-label="Dashboard navigation">
+        <ul class="rail-list">
+          <li>
+            <a
+              class="rail-link"
+              routerLink="overview"
+              routerLinkActive="rail-link-active"
+              ariaCurrentWhenActive="page"
+            >
+              Overview
+            </a>
+          </li>
+          <li>
+            <a
+              class="rail-link"
+              routerLink="finance"
+              routerLinkActive="rail-link-active"
+              ariaCurrentWhenActive="page"
+            >
+              Finance
+            </a>
+          </li>
+          <li>
+            <a
+              class="rail-link"
+              routerLink="operations"
+              routerLinkActive="rail-link-active"
+              ariaCurrentWhenActive="page"
+            >
+              Operations
+            </a>
+          </li>
+          <li>
+            <a
+              class="rail-link"
+              routerLink="community"
+              routerLinkActive="rail-link-active"
+              ariaCurrentWhenActive="page"
+            >
+              Community
+            </a>
+          </li>
+          <li>
+            <a
+              class="rail-link"
+              routerLink="data-n-growth"
+              routerLinkActive="rail-link-active"
+              ariaCurrentWhenActive="page"
+            >
+              Data &amp; Growth
+            </a>
+          </li>
+          <li>
+            <a
+              class="rail-link"
+              routerLink="subscriptions"
+              routerLinkActive="rail-link-active"
+              ariaCurrentWhenActive="page"
+            >
+              Subscriptions
+            </a>
+          </li>
+          <li>
+            <a
+              class="rail-link"
+              routerLink="settings"
+              routerLinkActive="rail-link-active"
+              ariaCurrentWhenActive="page"
+            >
+              Settings
+            </a>
+          </li>
+        </ul>
+      </nav>
+    </aside>
+
+    <main class="dashboard-content">
+      <router-outlet />
+    </main>
+  </div>
 </div>

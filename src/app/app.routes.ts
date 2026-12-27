@@ -3,7 +3,45 @@ import { Routes } from '@angular/router';
 export const routes: Routes = [
   {
     path: '',
-    loadComponent: () => import('./landing/landing').then((m) => m.LandingComponent),
+    loadComponent: () =>
+      import('./storefront/storefront').then((m) => m.StorefrontComponent),
+    children: [
+      {
+        path: '',
+        loadComponent: () =>
+          import('./storefront/landing/landing').then((m) => m.LandingComponent),
+      },
+      {
+        path: 'shop',
+        loadComponent: () => import('./storefront/shop/shop').then((m) => m.ShopComponent),
+      },
+      {
+        path: 'compare',
+        loadComponent: () =>
+          import('./storefront/compare/compare').then((m) => m.CompareComponent),
+      },
+      {
+        path: 'guides',
+        loadComponent: () =>
+          import('./storefront/guides/guides').then((m) => m.GuidesComponent),
+      },
+      {
+        path: 'subscriptions',
+        loadComponent: () =>
+          import('./storefront/subscriptions/subscriptions').then(
+            (m) => m.StorefrontSubscriptionsComponent,
+          ),
+      },
+      {
+        path: 'cart',
+        loadComponent: () => import('./storefront/cart/cart').then((m) => m.CartComponent),
+      },
+      {
+        path: 'account',
+        loadComponent: () =>
+          import('./storefront/account/account').then((m) => m.AccountComponent),
+      },
+    ],
   },
   {
     path: 'dashboard',
