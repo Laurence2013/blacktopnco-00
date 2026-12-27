@@ -167,6 +167,35 @@ export const routes: Routes = [
         ],
       },
       {
+        path: 'subscriptions',
+        loadComponent: () =>
+          import('./dashboard/subscriptions/subscriptions').then((m) => m.SubscriptionsComponent),
+        children: [
+          {
+            path: '',
+            redirectTo: 'b2c',
+            pathMatch: 'full',
+          },
+          {
+            path: 'b2c',
+            loadComponent: () =>
+              import('./dashboard/subscriptions/b2c/b2c').then((m) => m.B2cComponent),
+          },
+          {
+            path: 'b2b',
+            loadComponent: () =>
+              import('./dashboard/subscriptions/b2b/b2b').then((m) => m.B2bComponent),
+          },
+          {
+            path: 'pro-membership',
+            loadComponent: () =>
+              import('./dashboard/subscriptions/pro-membership/pro-membership').then(
+                (m) => m.ProMembershipComponent,
+              ),
+          },
+        ],
+      },
+      {
         path: 'settings',
         loadComponent: () =>
           import('./dashboard/settings/settings').then((m) => m.SettingsComponent),

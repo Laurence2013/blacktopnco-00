@@ -12,7 +12,7 @@ describe('DashboardComponent', () => {
     }).compileComponents();
   });
 
-  it('renders Overview, Finance, Operations, Community, Data & Growth, and Settings nav links', async () => {
+  it('renders Overview, Finance, Operations, Community, Data & Growth, Subscriptions, and Settings nav links', async () => {
     const fixture = TestBed.createComponent(DashboardComponent);
     await fixture.whenStable();
 
@@ -30,6 +30,7 @@ describe('DashboardComponent', () => {
       'Operations',
       'Community',
       'Data & Growth',
+      'Subscriptions',
       'Settings',
     ]);
   });
@@ -101,6 +102,18 @@ describe('DashboardComponent', () => {
     await router.navigateByUrl('/dashboard/data-n-growth/content-guides');
     await fixture.whenStable();
     expect(router.url).toBe('/dashboard/data-n-growth/content-guides');
+
+    await router.navigateByUrl('/dashboard/subscriptions');
+    await fixture.whenStable();
+    expect(router.url).toBe('/dashboard/subscriptions/b2c');
+
+    await router.navigateByUrl('/dashboard/subscriptions/b2b');
+    await fixture.whenStable();
+    expect(router.url).toBe('/dashboard/subscriptions/b2b');
+
+    await router.navigateByUrl('/dashboard/subscriptions/pro-membership');
+    await fixture.whenStable();
+    expect(router.url).toBe('/dashboard/subscriptions/pro-membership');
 
     await router.navigateByUrl('/dashboard/settings');
     await fixture.whenStable();

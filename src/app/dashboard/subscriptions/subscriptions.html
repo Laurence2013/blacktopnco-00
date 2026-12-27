@@ -1,0 +1,42 @@
+<section class="feature-view" aria-labelledby="subscriptions-heading">
+  <header class="feature-header">
+    <h1 id="subscriptions-heading" class="feature-title">Subscriptions</h1>
+  </header>
+
+  <nav class="sub-nav" aria-label="Subscriptions sections">
+    <ul class="sub-nav-list">
+      <li>
+        <a
+          class="sub-nav-link"
+          routerLink="b2c"
+          routerLinkActive="sub-nav-link-active"
+          ariaCurrentWhenActive="page"
+        >
+          B2C
+        </a>
+      </li>
+      <li>
+        <a
+          class="sub-nav-link"
+          routerLink="b2b"
+          routerLinkActive="sub-nav-link-active"
+          ariaCurrentWhenActive="page"
+        >
+          B2B
+        </a>
+      </li>
+      <li>
+        <a
+          class="sub-nav-link"
+          routerLink="pro-membership"
+          routerLinkActive="sub-nav-link-active"
+          ariaCurrentWhenActive="page"
+        >
+          Pro Membership
+        </a>
+      </li>
+    </ul>
+  </nav>
+
+  <router-outlet />
+</section>
