@@ -12,7 +12,7 @@ describe('DashboardComponent', () => {
     }).compileComponents();
   });
 
-  it('renders Overview, Finance, Operations, and Community nav links', async () => {
+  it('renders Overview, Finance, Operations, Community, Data & Growth, and Settings nav links', async () => {
     const fixture = TestBed.createComponent(DashboardComponent);
     await fixture.whenStable();
 
@@ -24,7 +24,14 @@ describe('DashboardComponent', () => {
     const navLinks = Array.from(compiled.querySelectorAll<HTMLAnchorElement>('nav a'));
     const linkTexts = navLinks.map((link) => link.textContent?.trim());
 
-    expect(linkTexts).toEqual(['Overview', 'Finance', 'Operations', 'Community']);
+    expect(linkTexts).toEqual([
+      'Overview',
+      'Finance',
+      'Operations',
+      'Community',
+      'Data & Growth',
+      'Settings',
+    ]);
   });
 
   it('redirects /dashboard to /dashboard/finance/ledger and navigates between all child routes', async () => {
@@ -82,6 +89,22 @@ describe('DashboardComponent', () => {
     await router.navigateByUrl('/dashboard/community/users');
     await fixture.whenStable();
     expect(router.url).toBe('/dashboard/community/users');
+
+    await router.navigateByUrl('/dashboard/data-n-growth');
+    await fixture.whenStable();
+    expect(router.url).toBe('/dashboard/data-n-growth/comparison-matrices');
+
+    await router.navigateByUrl('/dashboard/data-n-growth/promotions');
+    await fixture.whenStable();
+    expect(router.url).toBe('/dashboard/data-n-growth/promotions');
+
+    await router.navigateByUrl('/dashboard/data-n-growth/content-guides');
+    await fixture.whenStable();
+    expect(router.url).toBe('/dashboard/data-n-growth/content-guides');
+
+    await router.navigateByUrl('/dashboard/settings');
+    await fixture.whenStable();
+    expect(router.url).toBe('/dashboard/settings');
   });
 
   it('has no AXE accessibility violations', async () => {

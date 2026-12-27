@@ -133,6 +133,44 @@ export const routes: Routes = [
           },
         ],
       },
+      {
+        path: 'data-n-growth',
+        loadComponent: () =>
+          import('./dashboard/data-n-growth/data-n-growth').then((m) => m.DataNGrowthComponent),
+        children: [
+          {
+            path: '',
+            redirectTo: 'comparison-matrices',
+            pathMatch: 'full',
+          },
+          {
+            path: 'comparison-matrices',
+            loadComponent: () =>
+              import('./dashboard/data-n-growth/comparison-matrices/comparison-matrices').then(
+                (m) => m.ComparisonMatricesComponent,
+              ),
+          },
+          {
+            path: 'promotions',
+            loadComponent: () =>
+              import('./dashboard/data-n-growth/promotions/promotions').then(
+                (m) => m.PromotionsComponent,
+              ),
+          },
+          {
+            path: 'content-guides',
+            loadComponent: () =>
+              import('./dashboard/data-n-growth/content-guides/content-guides').then(
+                (m) => m.ContentGuidesComponent,
+              ),
+          },
+        ],
+      },
+      {
+        path: 'settings',
+        loadComponent: () =>
+          import('./dashboard/settings/settings').then((m) => m.SettingsComponent),
+      },
     ],
   },
 ];
