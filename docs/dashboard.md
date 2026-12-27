@@ -1,40 +1,43 @@
-# Dashboard Feature Specification (Parent Shell)
+# Dashboard Feature Specification (Admin Shell)
 
 ## Goal
-Build a bare-bone `Dashboard` navigation shell hosting four standalone child feature components: `LedgerComponent`, `ProFormasComponent`, `SuppliersComponent`, and `ProductsComponent`. Keep everything minimal boilerplate in this phase—no live API fetching, services, or data logic yet.
-
-## Scope Guardrails
-- **Included now:** `Dashboard` shell layout, lazy child routing, and bare-bone boilerplate components for `Ledger`, `Pro formas`, `Suppliers`, and `Products`.
-- **Deferred:** Live Google Sheets / Firestore API fetching, RxJS data services, `HttpClient` calls, and Zod validation.
+Maintain an independent **Admin Dashboard** shell (`src/app/dashboard/`) separate from the public Client Storefront (`src/app/storefront/`), hosting seven top-level lazy-loaded admin domains: `Overview`, `Finance`, `Operations`, `Community`, `Data & Growth`, `Subscriptions`, and `Settings`.
 
 ## Architecture & Component Boundaries
-- **Standalone only:** Do not create or use `@NgModule` (omit `standalone: true` per `AGENTS.md`).
-- **Change detection:** Relies on Angular v22's default `OnPush` change detection (do not set `changeDetection: ChangeDetectionStrategy.OnPush` explicitly per `AGENTS.md`).
-- **Lazy-loaded routing:** Use `loadComponent` for child routes under `dashboard`:
-  - `path: ''` → redirect to `'ledger'` (`pathMatch: 'full'`)
-  - `path: 'ledger'` → `LedgerComponent`
-  - `path: 'pro-formas'` → `ProFormasComponent`
-  - `path: 'suppliers'` → `SuppliersComponent`
-  - `path: 'products'` → `ProductsComponent`
+- **Independent Admin Shell:** Root `App` renders `<router-outlet />` only. `DashboardComponent` owns its own compact top admin bar (`BlackTop & Co · Admin` + `View Storefront` link to `/`), left navigation rail, and `<main><router-outlet /></main>` — with **no** public storefront header or footer.
+- **Hybrid Rendering (`@angular/ssr`):** `/dashboard` and `/dashboard/**` are explicitly configured as **`RenderMode.Client` (CSR only)** in `src/app/app.routes.server.ts` so admin views are never server-rendered or exposed to search/AI crawlers.
+- **Standalone & Change Detection:** Standalone components only (omit `standalone: true` and `changeDetection: ChangeDetectionStrategy.OnPush` per `AGENTS.md` — both are Angular v22 defaults).
+- **Reactivity & Services:** Use RxJS (`Observable` pipelines via `inject()` + `async` pipe) for domain/KPI/product services (`OverviewService`, `ProductService`, `FirebaseService`) and Signals strictly for local UI state (timeframe toggles, annotation toggles, modals).
+- **Lazy-loaded routing (`src/app/app.routes.ts`):**
+  - `path: ''` → redirect to `'overview'` (`pathMatch: 'full'`)
+  - `path: 'overview'` → `OverviewComponent` (KPI strip + `7d`/`30d` toggle)
+  - `path: 'finance'` → `FinanceComponent` (`ledger` [default], `pro-formas`)
+  - `path: 'operations'` → `OperationsComponent` (`suppliers` [default], `orders`, `customers`, `products` [with nested `california-scents`], `categories-attributes`)
+  - `path: 'community'` → `CommunityComponent` (`review-ratings` [default], `comments`, `moderate-queue`, `users`)
+  - `path: 'data-n-growth'` → `DataNGrowthComponent` (`comparison-matrices` [default], `promotions`, `content-guides`)
+  - `path: 'subscriptions'` → `SubscriptionsComponent` (`b2c` [default], `b2b`, `pro-membership`)
+  - `path: 'settings'` → `SettingsComponent`
 
 ## Layout & Content
-- **Centered shell container:** Center `.dashboard-shell` (`max-width: 72rem` with matching horizontal gutter padding) so it aligns with the centered footer.
+- **Centered shell container:** Both `.admin-header-inner` and `.dashboard-shell` center using `--shell-max-width` (`calc(72rem + 50px)` in `src/styles.css`) with responsive horizontal gutter padding (`clamp(1.25rem, 4vw, 2.5rem)`).
 - **Left navigation rail:** Internal links using `routerLink`, `routerLinkActive`, and `ariaCurrentWhenActive="page"`:
-  - `Ledger` → `ledger`
-  - `Pro formas` → `pro-formas`
-  - `Suppliers` → `suppliers`
-  - `Products` → `products`
-- **Right main content area:** `<main>` containing `<router-outlet />` rendering the active child component.
+  - `Overview` → `overview`
+  - `Finance` → `finance`
+  - `Operations` → `operations`
+  - `Community` → `community`
+  - `Data & Growth` → `data-n-growth`
+  - `Subscriptions` → `subscriptions`
+  - `Settings` → `settings`
+- **Section sub-navigation:** Parent domains with child views (`Finance`, `Operations`, `Community`, `Data & Growth`, `Subscriptions`) render a horizontal `.sub-nav` tab bar above their nested `<router-outlet />`.
 
 ## Sub-Domain Specifications
-Each child feature owns its detailed UI, placeholders, data contracts, and component-level specs without repeating the shell rules above:
-- [Ledger](./dashboard/ledger.md) (`src/app/dashboard/ledger/`)
-- [Pro formas](./dashboard/pro-formas.md) (`src/app/dashboard/pro-formas/`)
-- [Suppliers](./dashboard/suppliers.md) (`src/app/dashboard/suppliers/`)
-- [Products](./dashboard/products.md) (`src/app/dashboard/products/`)
+- [Ledger](./dashboard/ledger.md) (`src/app/dashboard/finance/ledger/`)
+- [Pro formas](./dashboard/pro-formas.md) (`src/app/dashboard/finance/pro-formas/`)
+- [Suppliers](./dashboard/suppliers.md) (`src/app/dashboard/operations/suppliers/`)
+- [Products](./dashboard/products.md) (`src/app/dashboard/operations/products/`)
 
 ## Verification (Vitest)
-- `ng build` passes with no compiler or strict template errors, producing separate lazy chunks for `dashboard` and each child feature.
+- `ng build` passes with zero compiler, budget, or strict template errors, producing separate lazy browser & server chunks without server-rendering `/dashboard/**`.
 - Smoke & AXE accessibility tests confirm:
-  - `Dashboard` renders `Ledger`, `Pro formas`, `Suppliers`, and `Products` nav links and routes cleanly between all four child views (defaulting `/dashboard` → `/dashboard/ledger`).
-  - Each child component satisfies its own verification checklist in `docs/dashboard/*.md` with no `axe-core` violations.
+  - `/dashboard` defaults to `/dashboard/overview` without `app-storefront`, `app-header`, or `app-footer`.
+  - `DashboardComponent` renders all seven top-level rail links and routes cleanly across every nested child route with zero `axe-core` violations.

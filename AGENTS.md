@@ -62,6 +62,16 @@ You are an expert in TypeScript, Angular, and scalable web application developme
 - Prefer the `@Service` decorator over `@Injectable({providedIn: 'root'})` for new singleton services (Angular v22+)
 - Use the `inject()` function instead of constructor injection
 
+## Hybrid Rendering & SSR (`@angular/ssr`)
+
+- The application uses **Hybrid Rendering** (`@angular/ssr` + `provideClientHydration(withEventReplay())` in `src/app/app.config.ts`) with per-route render modes configured in `src/app/app.routes.server.ts`:
+  - Public Storefront landing (`''`) uses `RenderMode.Prerender`.
+  - Public GEO/AEO Storefront routes (`/shop`, `/compare`, `/guides`, `/subscriptions`, etc.) use `RenderMode.Server` (SSR).
+  - Admin Dashboard (`/dashboard`, `/dashboard/**`) and user-private Storefront routes (`/cart`, `/account`) use `RenderMode.Client` (CSR only).
+- Maintain the two-shell separation: `src/app/storefront/` (public client shell) and `src/app/dashboard/` (admin shell) stay independent and share only domain interfaces, Zod schemas, and core services.
+- Keep shared services and Storefront components SSR-safe: never call browser-only globals (`window`, `document`, `localStorage`, `location`) unconditionally in constructors or field initializers; guard them with `isPlatformBrowser(inject(PLATFORM_ID))` or `afterNextRender()`.
+- Do NOT start long-lived client-only listeners or timers (such as Firebase Auth `onAuthStateChanged` or `setInterval`) on the server platform so SSR renders complete cleanly without hanging.
+
 ## Ignore archived files
 
 - Ignore all files inside docs/archive-00/ unless explicitly referenced—they contain superseded specs.
