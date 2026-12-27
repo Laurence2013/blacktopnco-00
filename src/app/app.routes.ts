@@ -36,9 +36,49 @@ export const routes: Routes = [
         ],
       },
       {
-        path: 'suppliers',
+        path: 'operations',
         loadComponent: () =>
-          import('./dashboard/suppliers/suppliers').then((m) => m.SuppliersComponent),
+          import('./dashboard/operations/operations').then((m) => m.OperationsComponent),
+        children: [
+          {
+            path: '',
+            redirectTo: 'suppliers',
+            pathMatch: 'full',
+          },
+          {
+            path: 'suppliers',
+            loadComponent: () =>
+              import('./dashboard/operations/suppliers/suppliers').then(
+                (m) => m.SuppliersComponent,
+              ),
+          },
+          {
+            path: 'orders',
+            loadComponent: () =>
+              import('./dashboard/operations/orders/orders').then((m) => m.OrdersComponent),
+          },
+          {
+            path: 'customers',
+            loadComponent: () =>
+              import('./dashboard/operations/customers/customers').then(
+                (m) => m.CustomersComponent,
+              ),
+          },
+          {
+            path: 'products',
+            loadComponent: () =>
+              import('./dashboard/operations/products/products').then(
+                (m) => m.OperationsProductsComponent,
+              ),
+          },
+          {
+            path: 'categories-attributes',
+            loadComponent: () =>
+              import('./dashboard/operations/categories-attributes/categories-attributes').then(
+                (m) => m.CategoriesAttributesComponent,
+              ),
+          },
+        ],
       },
       {
         path: 'products',

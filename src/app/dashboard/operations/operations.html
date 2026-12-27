@@ -1,0 +1,62 @@
+<section class="feature-view" aria-labelledby="operations-heading">
+  <header class="feature-header">
+    <h1 id="operations-heading" class="feature-title">Operations</h1>
+  </header>
+
+  <nav class="sub-nav" aria-label="Operations sections">
+    <ul class="sub-nav-list">
+      <li>
+        <a
+          class="sub-nav-link"
+          routerLink="suppliers"
+          routerLinkActive="sub-nav-link-active"
+          ariaCurrentWhenActive="page"
+        >
+          Suppliers
+        </a>
+      </li>
+      <li>
+        <a
+          class="sub-nav-link"
+          routerLink="orders"
+          routerLinkActive="sub-nav-link-active"
+          ariaCurrentWhenActive="page"
+        >
+          Orders
+        </a>
+      </li>
+      <li>
+        <a
+          class="sub-nav-link"
+          routerLink="customers"
+          routerLinkActive="sub-nav-link-active"
+          ariaCurrentWhenActive="page"
+        >
+          Customers
+        </a>
+      </li>
+      <li>
+        <a
+          class="sub-nav-link"
+          routerLink="products"
+          routerLinkActive="sub-nav-link-active"
+          ariaCurrentWhenActive="page"
+        >
+          Products
+        </a>
+      </li>
+      <li>
+        <a
+          class="sub-nav-link"
+          routerLink="categories-attributes"
+          routerLinkActive="sub-nav-link-active"
+          ariaCurrentWhenActive="page"
+        >
+          Categories &amp; Attributes
+        </a>
+      </li>
+    </ul>
+  </nav>
+
+  <router-outlet />
+</section>

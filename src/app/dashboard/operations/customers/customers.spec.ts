@@ -1,23 +1,23 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { expectNoA11yViolations } from '../../testing/axe.helper';
-import { SuppliersComponent } from './suppliers';
+import { expectNoA11yViolations } from '../../../testing/axe.helper';
+import { CustomersComponent } from './customers';
 
-describe('SuppliersComponent', () => {
-  let fixture: ComponentFixture<SuppliersComponent>;
+describe('CustomersComponent', () => {
+  let fixture: ComponentFixture<CustomersComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [SuppliersComponent],
+      imports: [CustomersComponent],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(SuppliersComponent);
+    fixture = TestBed.createComponent(CustomersComponent);
     await fixture.whenStable();
   });
 
   it('renders heading and bare-bone placeholder section', () => {
     const compiled = fixture.nativeElement as HTMLElement;
 
-    expect(compiled.querySelector('h1')?.textContent?.trim()).toBe('Suppliers');
+    expect(compiled.querySelector('h1')?.textContent?.trim()).toBe('Customers');
     expect(compiled.querySelector('.placeholder-card')).toBeTruthy();
   });
 
