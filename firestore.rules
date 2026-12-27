@@ -1,0 +1,327 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// Collection: users
+// Document ID: {userId} (matches Firebase Auth uid)
+// Fields:
+//   - uid: string (required, immutable, must equal userId)
+//   - email: string (required, valid email, 3..254 chars)
+//   - displayName: string (required, 1..80 chars)
+//   - role: string (required, enum: 'customer' | 'admin'; non-admins locked to 'customer')
+//   - createdAt: timestamp (required, immutable)
+//
+// Collection: products
+// Document ID: {productId} (URL-safe slug, 3..120 chars)
+// Fields:
+//   - id: string (required, immutable, 3..120 chars, equals productId)
+//   - slug: string (required, 3..120 chars)
+//   - sku: string (optional, 1..64 chars)
+//   - gtin: string (optional, 8..14 digits)
+//   - mpn: string (optional, 1..64 chars)
+//   - condition: string (required, enum: 'new' | 'open_box' | 'used' | 'refurbished')
+//   - name: string (required, 2..120 chars)
+//   - brand: string (required, 2..80 chars)
+//   - countryOfOrigin: string (optional, 2 uppercase ISO-2 chars)
+//   - category: string (required, enum: 'air_freshener' | 'chemical' | 'accessory' | 'hardware')
+//   - subCategory: string (required, 2..64 chars)
+//   - priceGbp: number (required, > 0 && <= 100000)
+//   - unitSizeValue: number (required, > 0 && <= 100000)
+//   - unitSizeLabel: string (required, enum: 'g' | 'ml' | 'l' | 'gsm' | 'unit')
+//   - fulfillmentType: string (required, enum: 'direct_stock' | 'affiliate' | 'both')
+//   - inStock: bool (required)
+//   - stockQty: int (required, 0..1000000)
+//   - stripePriceId: string (optional, 1..128 chars)
+//   - affiliateUrl: string (optional, valid http/https URL, <= 500 chars)
+//   - specs: map (required, product category specifications)
+//   - ratingAvg: number (required, 0..5)
+//   - ratingCount: int (required, 0..10000000)
+//   - summary: string (required, 10..1000 chars)
+//   - imageUrl: string (required, valid http/https URL, <= 500 chars)
+//   - updatedAt: string (required, ISO-8601 date string, <= 40 chars)
+//   - status: string (required, enum: 'draft' | 'published')
+//
+// Collection: orders
+// Document ID: {orderId}
+// Fields:
+//   - uid: string (required, immutable, 1..128 chars)
+//   - status: string (required, enum: 'pending' | 'paid' | 'packing' | 'shipped' | 'delivered' | 'cancelled')
+//   - totalGbp: number (required, > 0 && <= 100000)
+//   - itemCount: int (required, 1..1000)
+//   - createdAt: timestamp (required, immutable)
+//   - updatedAt: timestamp (required)
+//
+// Collection: subscriptions
+// Document ID: {subscriptionId}
+// Fields:
+//   - uid: string (required, immutable, 1..128 chars)
+//   - tier: string (required, enum: 'b2c' | 'b2b' | 'pro')
+//   - status: string (required, enum: 'active' | 'paused' | 'cancelled')
+//   - monthlyGbp: number (required, > 0 && <= 10000)
+//   - createdAt: timestamp (required, immutable)
+//   - updatedAt: timestamp (required)
+//
+// Collection: moderation_queue
+// Document ID: {itemId}
+// Fields:
+//   - authorUid: string (required, immutable, 1..128 chars)
+//   - targetType: string (required, enum: 'review' | 'comment')
+//   - targetId: string (required, immutable, 1..128 chars)
+//   - status: string (required, enum: 'pending' | 'flagged' | 'approved' | 'rejected')
+//   - reason: string (optional, 1..500 chars)
+//   - createdAt: timestamp (required, immutable)
+//   - updatedAt: timestamp (required)
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() && request.auth.token.admin == true;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isDocOwner() {
+      return isAuthenticated() && request.auth.uid == resource.data.uid;
+    }
+
+    function uidUnchanged() {
+      return !('uid' in request.resource.data) ||
+        request.resource.data.uid == request.auth.uid;
+    }
+
+    function uidNotModified() {
+      return !('uid' in request.resource.data) ||
+        request.resource.data.uid == resource.data.uid;
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function validStringLength(data, field, minLen, maxLen) {
+      return data[field] is string &&
+        data[field].size() >= minLen &&
+        data[field].size() <= maxLen;
+    }
+
+    function isValidOptionalString(data, field, minLen, maxLen) {
+      return !(field in data) ||
+        (data[field] is string &&
+         data[field].size() >= minLen &&
+         data[field].size() <= maxLen);
+    }
+
+    function isValidUrl(url) {
+      return url is string &&
+        url.size() <= 500 &&
+        (url.matches('^https://.*') || url.matches('^http://.*'));
+    }
+
+    function isValidEmail(email) {
+      return email is string &&
+        email.size() >= 3 &&
+        email.size() <= 254 &&
+        email.matches('^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$');
+    }
+
+    function isValidDateString(dateStr) {
+      return dateStr is string &&
+        dateStr.size() <= 40 &&
+        dateStr.matches('^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}.*Z?$');
+    }
+
+    function isValidList(listVal, maxSize) {
+      return listVal is list && listVal.size() <= maxSize;
+    }
+
+    // ===============================================================
+    // Domain Validators (enforced on BOTH create and update)
+    // ===============================================================
+
+    function isValidUser(data, userId) {
+      return hasOnlyAllowedFields(['uid', 'email', 'displayName', 'role', 'createdAt']) &&
+        hasRequiredFields(['uid', 'email', 'displayName', 'role', 'createdAt']) &&
+        data.uid == userId &&
+        isValidEmail(data.email) &&
+        validStringLength(data, 'displayName', 1, 80) &&
+        data.role in ['customer', 'admin'] &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidAirFreshenerSpecs(specs) {
+      return specs is map &&
+        specs.keys().hasOnly(['type', 'format', 'scentProfile', 'longevityDays', 'strengthRating', 'spillProof']) &&
+        specs.keys().hasAll(['type', 'format', 'scentProfile', 'longevityDays', 'strengthRating']) &&
+        specs.type == 'air_freshener' &&
+        specs.format in ['canister', 'vent_stick', 'hanging', 'spray', 'diffuser', 'pouch', 'plug_in'] &&
+        isValidList(specs.scentProfile, 20) &&
+        specs.scentProfile.size() >= 1 &&
+        specs.longevityDays is int && specs.longevityDays > 0 && specs.longevityDays <= 3650 &&
+        specs.strengthRating is int && specs.strengthRating >= 1 && specs.strengthRating <= 5 &&
+        (!('spillProof' in specs) || specs.spillProof is bool);
+    }
+
+    function isValidProduct(data, productId) {
+      return hasOnlyAllowedFields([
+          'id', 'slug', 'sku', 'gtin', 'mpn', 'condition', 'name', 'brand',
+          'countryOfOrigin', 'category', 'subCategory', 'priceGbp', 'unitSizeValue',
+          'unitSizeLabel', 'fulfillmentType', 'inStock', 'stockQty', 'stripePriceId',
+          'affiliateUrl', 'specs', 'ratingAvg', 'ratingCount', 'summary', 'imageUrl',
+          'updatedAt', 'status'
+        ]) &&
+        hasRequiredFields([
+          'id', 'slug', 'condition', 'name', 'brand', 'category', 'subCategory',
+          'priceGbp', 'unitSizeValue', 'unitSizeLabel', 'fulfillmentType', 'inStock',
+          'stockQty', 'specs', 'ratingAvg', 'ratingCount', 'summary', 'imageUrl',
+          'updatedAt', 'status'
+        ]) &&
+        data.id == productId &&
+        validStringLength(data, 'id', 3, 120) &&
+        validStringLength(data, 'slug', 3, 120) &&
+        isValidOptionalString(data, 'sku', 1, 64) &&
+        (!('gtin' in data) || (data.gtin is string && data.gtin.matches('^(\\d{8}|\\d{12,14})$'))) &&
+        isValidOptionalString(data, 'mpn', 1, 64) &&
+        data.condition in ['new', 'open_box', 'used', 'refurbished'] &&
+        validStringLength(data, 'name', 2, 120) &&
+        validStringLength(data, 'brand', 2, 80) &&
+        (!('countryOfOrigin' in data) || (data.countryOfOrigin is string && data.countryOfOrigin.matches('^[A-Z]{2}$'))) &&
+        data.category in ['air_freshener', 'chemical', 'accessory', 'hardware'] &&
+        validStringLength(data, 'subCategory', 2, 64) &&
+        data.priceGbp is number && data.priceGbp > 0 && data.priceGbp <= 100000 &&
+        data.unitSizeValue is number && data.unitSizeValue > 0 && data.unitSizeValue <= 100000 &&
+        data.unitSizeLabel in ['g', 'ml', 'l', 'gsm', 'unit'] &&
+        data.fulfillmentType in ['direct_stock', 'affiliate', 'both'] &&
+        data.inStock is bool &&
+        data.stockQty is int && data.stockQty >= 0 && data.stockQty <= 1000000 &&
+        isValidOptionalString(data, 'stripePriceId', 1, 128) &&
+        (!('affiliateUrl' in data) || isValidUrl(data.affiliateUrl)) &&
+        (data.category != 'air_freshener' || isValidAirFreshenerSpecs(data.specs)) &&
+        data.ratingAvg is number && data.ratingAvg >= 0 && data.ratingAvg <= 5 &&
+        data.ratingCount is int && data.ratingCount >= 0 && data.ratingCount <= 10000000 &&
+        validStringLength(data, 'summary', 10, 1000) &&
+        isValidUrl(data.imageUrl) &&
+        isValidDateString(data.updatedAt) &&
+        data.status in ['draft', 'published'];
+    }
+
+    function isValidOrder(data) {
+      return hasOnlyAllowedFields(['uid', 'status', 'totalGbp', 'itemCount', 'createdAt', 'updatedAt']) &&
+        hasRequiredFields(['uid', 'status', 'totalGbp', 'itemCount', 'createdAt', 'updatedAt']) &&
+        validStringLength(data, 'uid', 1, 128) &&
+        data.status in ['pending', 'paid', 'packing', 'shipped', 'delivered', 'cancelled'] &&
+        data.totalGbp is number && data.totalGbp > 0 && data.totalGbp <= 100000 &&
+        data.itemCount is int && data.itemCount >= 1 && data.itemCount <= 1000 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidSubscription(data) {
+      return hasOnlyAllowedFields(['uid', 'tier', 'status', 'monthlyGbp', 'createdAt', 'updatedAt']) &&
+        hasRequiredFields(['uid', 'tier', 'status', 'monthlyGbp', 'createdAt', 'updatedAt']) &&
+        validStringLength(data, 'uid', 1, 128) &&
+        data.tier in ['b2c', 'b2b', 'pro'] &&
+        data.status in ['active', 'paused', 'cancelled'] &&
+        data.monthlyGbp is number && data.monthlyGbp > 0 && data.monthlyGbp <= 10000 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidModerationItem(data) {
+      return hasOnlyAllowedFields(['authorUid', 'targetType', 'targetId', 'status', 'reason', 'createdAt', 'updatedAt']) &&
+        hasRequiredFields(['authorUid', 'targetType', 'targetId', 'status', 'createdAt', 'updatedAt']) &&
+        validStringLength(data, 'authorUid', 1, 128) &&
+        data.targetType in ['review', 'comment'] &&
+        validStringLength(data, 'targetId', 1, 128) &&
+        data.status in ['pending', 'flagged', 'approved', 'rejected'] &&
+        isValidOptionalString(data, 'reason', 1, 500) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // Users: strict owner/admin access (contains PII email); non-admins cannot escalate role
+    match /users/{userId} {
+      allow read: if isOwner(userId) || isAdmin();
+      allow create: if isAuthenticated() &&
+        isValidUser(request.resource.data, userId) &&
+        ((isOwner(userId) && uidUnchanged() && request.resource.data.role == 'customer') || isAdmin());
+      allow update: if isAuthenticated() &&
+        isValidUser(request.resource.data, userId) &&
+        areImmutableFieldsUnchanged(['uid', 'createdAt']) &&
+        uidNotModified() &&
+        ((isOwner(userId) && request.resource.data.role == resource.data.role) || isAdmin());
+      allow delete: if isAdmin();
+    }
+
+    // Products: authenticated users can read published items; admins manage full catalogue
+    match /products/{productId} {
+      allow read: if isAdmin() || (isAuthenticated() && resource.data.status == 'published');
+      allow create: if isAdmin() && isValidProduct(request.resource.data, productId);
+      allow update: if isAdmin() &&
+        isValidProduct(request.resource.data, productId) &&
+        areImmutableFieldsUnchanged(['id']);
+      allow delete: if isAdmin();
+    }
+
+    // Orders: owners read own orders; admins manage all orders and aggregations
+    match /orders/{orderId} {
+      allow read: if isAdmin() || isDocOwner();
+      allow create: if isAdmin() && isValidOrder(request.resource.data);
+      allow update: if isAdmin() &&
+        isValidOrder(request.resource.data) &&
+        areImmutableFieldsUnchanged(['uid', 'createdAt']);
+      allow delete: if isAdmin();
+    }
+
+    // Subscriptions: owners read own subscriptions; admins manage all plans/subscribers
+    match /subscriptions/{subscriptionId} {
+      allow read: if isAdmin() || isDocOwner();
+      allow create: if isAdmin() && isValidSubscription(request.resource.data);
+      allow update: if isAdmin() &&
+        isValidSubscription(request.resource.data) &&
+        areImmutableFieldsUnchanged(['uid', 'createdAt']);
+      allow delete: if isAdmin();
+    }
+
+    // Moderation Queue: admin-only triage
+    match /moderation_queue/{itemId} {
+      allow read: if isAdmin();
+      allow create: if isAdmin() && isValidModerationItem(request.resource.data);
+      allow update: if isAdmin() &&
+        isValidModerationItem(request.resource.data) &&
+        areImmutableFieldsUnchanged(['authorUid', 'targetId', 'createdAt']);
+      allow delete: if isAdmin();
+    }
+
+    // Default deny everything else
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
