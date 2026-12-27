@@ -10,7 +10,7 @@
   grid-template-columns: 14rem minmax(0, 1fr);
   flex: 1 0 auto;
   width: 100%;
-  max-width: 72rem;
+  max-width: var(--shell-max-width, calc(72rem + 50px));
   margin: 0 auto;
   color: #f8fafc;
 }

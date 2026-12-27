@@ -10,7 +10,7 @@
 }
 
 .footer-inner {
-  max-width: 72rem;
+  max-width: var(--shell-max-width, calc(72rem + 50px));
   margin: 0 auto;
 }
 

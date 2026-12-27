@@ -11,7 +11,7 @@ export const routes: Routes = [
     children: [
       {
         path: '',
-        redirectTo: 'finance',
+        redirectTo: 'overview',
         pathMatch: 'full',
       },
       {
