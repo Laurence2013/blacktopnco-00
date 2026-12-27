@@ -1,6 +1,6 @@
 import { Component, computed, input, linkedSignal, output } from '@angular/core';
 import { form, FormField } from '@angular/forms/signals';
-import { CaliforniaScentsProduct } from '../../../interfaces/california-scents.interface';
+import { CaliforniaScentsProduct } from '../../../../interfaces/california-scents.interface';
 import {
   AIR_FRESHENER_FORMATS,
   createInitialModel,

@@ -1,9 +1,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { of } from 'rxjs';
-import { MOCK_CALIFORNIA_SCENTS_PRODUCTS } from '../../../../data/california-scents.mock';
-import { expectNoA11yViolations } from '../../../../testing/axe.helper';
-import { ProductService } from '../../../services/products/product.service';
+import { MOCK_CALIFORNIA_SCENTS_PRODUCTS } from '../../../../../data/california-scents.mock';
+import { expectNoA11yViolations } from '../../../../../testing/axe.helper';
+import { ProductService } from '../../../../services/products/product.service';
 import { CaliforniaScentsComponent } from './california-scents';
 
 describe('CaliforniaScentsComponent', () => {

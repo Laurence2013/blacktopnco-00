@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { MOCK_CALIFORNIA_SCENTS_PRODUCTS } from '../../../data/california-scents.mock';
-import { expectNoA11yViolations } from '../../../testing/axe.helper';
+import { MOCK_CALIFORNIA_SCENTS_PRODUCTS } from '../../../../data/california-scents.mock';
+import { expectNoA11yViolations } from '../../../../testing/axe.helper';
 import { ProductFormComponent } from './product-form';
 
 describe('ProductFormComponent', () => {

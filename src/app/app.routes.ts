@@ -66,33 +66,28 @@ export const routes: Routes = [
           },
           {
             path: 'products',
-            loadComponent: () =>
-              import('./dashboard/operations/products/products').then(
-                (m) => m.OperationsProductsComponent,
-              ),
+            children: [
+              {
+                path: '',
+                loadComponent: () =>
+                  import('./dashboard/operations/products/products').then(
+                    (m) => m.ProductsComponent,
+                  ),
+              },
+              {
+                path: 'california-scents',
+                loadComponent: () =>
+                  import(
+                    './dashboard/operations/products/product/california-scents/california-scents'
+                  ).then((m) => m.CaliforniaScentsComponent),
+              },
+            ],
           },
           {
             path: 'categories-attributes',
             loadComponent: () =>
               import('./dashboard/operations/categories-attributes/categories-attributes').then(
                 (m) => m.CategoriesAttributesComponent,
-              ),
-          },
-        ],
-      },
-      {
-        path: 'products',
-        children: [
-          {
-            path: '',
-            loadComponent: () =>
-              import('./dashboard/products/products').then((m) => m.ProductsComponent),
-          },
-          {
-            path: 'california-scents',
-            loadComponent: () =>
-              import('./dashboard/products/product/california-scents/california-scents').then(
-                (m) => m.CaliforniaScentsComponent,
               ),
           },
         ],

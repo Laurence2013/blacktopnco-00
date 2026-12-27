@@ -1,7 +1,7 @@
 import { AsyncPipe, CurrencyPipe } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { ProductService } from '../../../services/products/product.service';
+import { ProductService } from '../../../../services/products/product.service';
 
 @Component({
   selector: 'app-california-scents',

@@ -12,7 +12,7 @@ describe('DashboardComponent', () => {
     }).compileComponents();
   });
 
-  it('renders Finance, Operations, and Products nav links', async () => {
+  it('renders Finance and Operations nav links', async () => {
     const fixture = TestBed.createComponent(DashboardComponent);
     await fixture.whenStable();
 
@@ -24,7 +24,7 @@ describe('DashboardComponent', () => {
     const navLinks = Array.from(compiled.querySelectorAll<HTMLAnchorElement>('nav a'));
     const linkTexts = navLinks.map((link) => link.textContent?.trim());
 
-    expect(linkTexts).toEqual(['Finance', 'Operations', 'Products']);
+    expect(linkTexts).toEqual(['Finance', 'Operations']);
   });
 
   it('redirects /dashboard to /dashboard/finance/ledger and navigates between all child routes', async () => {
@@ -55,17 +55,13 @@ describe('DashboardComponent', () => {
     await fixture.whenStable();
     expect(router.url).toBe('/dashboard/operations/products');
 
+    await router.navigateByUrl('/dashboard/operations/products/california-scents');
+    await fixture.whenStable();
+    expect(router.url).toBe('/dashboard/operations/products/california-scents');
+
     await router.navigateByUrl('/dashboard/operations/categories-attributes');
     await fixture.whenStable();
     expect(router.url).toBe('/dashboard/operations/categories-attributes');
-
-    await router.navigateByUrl('/dashboard/products');
-    await fixture.whenStable();
-    expect(router.url).toBe('/dashboard/products');
-
-    await router.navigateByUrl('/dashboard/products/california-scents');
-    await fixture.whenStable();
-    expect(router.url).toBe('/dashboard/products/california-scents');
   });
 
   it('has no AXE accessibility violations', async () => {
