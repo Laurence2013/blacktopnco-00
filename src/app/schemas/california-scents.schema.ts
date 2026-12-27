@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { CaliforniaScentsProduct } from '../interfaces/california-scents.interface';
+import { CaliforniaScentsProduct } from '../dashboard/interfaces/california-scents.interface';
 
 const SlugSchema = z
   .string()

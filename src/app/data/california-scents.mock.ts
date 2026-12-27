@@ -1,4 +1,4 @@
-import { CaliforniaScentsProduct } from '../interfaces/california-scents.interface';
+import { CaliforniaScentsProduct } from '../dashboard/interfaces/california-scents.interface';
 
 export const MOCK_CALIFORNIA_SCENTS_PRODUCTS: readonly CaliforniaScentsProduct[] = [
   {

@@ -1,14 +1,83 @@
-<section class="feature-view" aria-labelledby="overview-heading">
-  <header class="feature-header">
-    <h1 id="overview-heading" class="feature-title">Overview</h1>
+<section class="overview-page" aria-labelledby="overview-heading">
+  <header class="overview-header">
+    <div class="title-row">
+      <h1 id="overview-heading" class="overview-title">Overview</h1>
+      @if (showAnnotations()) {
+        <span class="annotation-pill">OverviewComponent &middot; /dashboard/overview</span>
+      }
+    </div>
+
+    <p class="overview-subtitle">
+      Read-only triage &amp; summary across Operations, Subscriptions, Community, Data, and Finance.
+    </p>
+
+    <div class="controls-row">
+      <div class="timeframe-toggle" role="group" aria-label="Timeframe">
+        <button
+          type="button"
+          class="toggle-btn"
+          [class.active]="timeframe() === '7d'"
+          [attr.aria-pressed]="timeframe() === '7d'"
+          (click)="setTimeframe('7d')"
+        >
+          7d
+        </button>
+        <button
+          type="button"
+          class="toggle-btn"
+          [class.active]="timeframe() === '30d'"
+          [attr.aria-pressed]="timeframe() === '30d'"
+          (click)="setTimeframe('30d')"
+        >
+          30d
+        </button>
+      </div>
+
+      @if (showAnnotations()) {
+        <span class="annotation-pill">signal&lt;'7d' | '30d'&gt;</span>
+      }
+
+      <button
+        type="button"
+        class="annotations-toggle-btn"
+        [attr.aria-pressed]="showAnnotations()"
+        (click)="toggleAnnotations()"
+      >
+        <span
+          class="status-dot"
+          [class.status-dot-off]="!showAnnotations()"
+          aria-hidden="true"
+        ></span>
+        <span>Wireframe Annotations: {{ showAnnotations() ? 'ON' : 'OFF' }}</span>
+      </button>
+    </div>
   </header>
 
-  <div class="tab-placeholders">
-    <section class="placeholder-card" aria-labelledby="overview-placeholder-heading">
-      <h2 id="overview-placeholder-heading" class="placeholder-title">Dashboard Summary</h2>
-      <p class="placeholder-text">
-        Placeholder section ready for future executive KPIs and activity summaries.
-      </p>
+  <hr class="section-divider" />
+
+  @if (kpiCards$ | async; as cards) {
+    <section class="kpi-section" aria-label="Top-row KPI strip">
+      <div class="kpi-section-header">
+        <h2 class="kpi-section-title">1. TOP-ROW KPI STRIP (HEALTH AT A GLANCE)</h2>
+        <span class="kpi-section-meta">&middot; {{ cards.length }} clickable summary cards</span>
+      </div>
+
+      @if (showAnnotations()) {
+        <p class="annotation-pill annotation-pill-block">
+          KpiCardComponent[] (input: label, value, trend, routeLink)
+        </p>
+      }
+
+      <div class="kpi-grid">
+        @for (card of cards; track card.id) {
+          <a class="kpi-card" [routerLink]="card.routeLink">
+            <span class="kpi-label">{{ card.label }}</span>
+            <span class="kpi-value">{{ card.value }}</span>
+            <span class="kpi-trend">{{ card.trend }}</span>
+            <span class="kpi-route">-&gt; {{ card.routeLink }}</span>
+          </a>
+        }
+      </div>
     </section>
-  </div>
+  }
 </section>
