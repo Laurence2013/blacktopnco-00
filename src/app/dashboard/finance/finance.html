@@ -1,0 +1,32 @@
+<section class="feature-view" aria-labelledby="finance-heading">
+  <header class="feature-header">
+    <h1 id="finance-heading" class="feature-title">Finance</h1>
+  </header>
+
+  <nav class="sub-nav" aria-label="Finance sections">
+    <ul class="sub-nav-list">
+      <li>
+        <a
+          class="sub-nav-link"
+          routerLink="ledger"
+          routerLinkActive="sub-nav-link-active"
+          ariaCurrentWhenActive="page"
+        >
+          Ledger
+        </a>
+      </li>
+      <li>
+        <a
+          class="sub-nav-link"
+          routerLink="pro-formas"
+          routerLinkActive="sub-nav-link-active"
+          ariaCurrentWhenActive="page"
+        >
+          Pro formas
+        </a>
+      </li>
+    </ul>
+  </nav>
+
+  <router-outlet />
+</section>

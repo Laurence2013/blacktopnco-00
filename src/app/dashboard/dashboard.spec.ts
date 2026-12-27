@@ -12,7 +12,7 @@ describe('DashboardComponent', () => {
     }).compileComponents();
   });
 
-  it('renders Ledger, Pro formas, Suppliers, and Products nav links', async () => {
+  it('renders Finance, Suppliers, and Products nav links', async () => {
     const fixture = TestBed.createComponent(DashboardComponent);
     await fixture.whenStable();
 
@@ -24,20 +24,20 @@ describe('DashboardComponent', () => {
     const navLinks = Array.from(compiled.querySelectorAll<HTMLAnchorElement>('nav a'));
     const linkTexts = navLinks.map((link) => link.textContent?.trim());
 
-    expect(linkTexts).toEqual(['Ledger', 'Pro formas', 'Suppliers', 'Products']);
+    expect(linkTexts).toEqual(['Finance', 'Suppliers', 'Products']);
   });
 
-  it('redirects /dashboard to /dashboard/ledger and navigates between all child routes', async () => {
+  it('redirects /dashboard to /dashboard/finance/ledger and navigates between all child routes', async () => {
     const router = TestBed.inject(Router);
     const fixture = TestBed.createComponent(DashboardComponent);
 
     await router.navigateByUrl('/dashboard');
     await fixture.whenStable();
-    expect(router.url).toBe('/dashboard/ledger');
+    expect(router.url).toBe('/dashboard/finance/ledger');
 
-    await router.navigateByUrl('/dashboard/pro-formas');
+    await router.navigateByUrl('/dashboard/finance/pro-formas');
     await fixture.whenStable();
-    expect(router.url).toBe('/dashboard/pro-formas');
+    expect(router.url).toBe('/dashboard/finance/pro-formas');
 
     await router.navigateByUrl('/dashboard/suppliers');
     await fixture.whenStable();

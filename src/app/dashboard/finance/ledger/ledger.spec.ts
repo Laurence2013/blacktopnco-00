@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { expectNoA11yViolations } from '../../testing/axe.helper';
+import { expectNoA11yViolations } from '../../../testing/axe.helper';
 import { LedgerComponent } from './ledger';
 
 describe('LedgerComponent', () => {

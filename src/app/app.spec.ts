@@ -53,16 +53,17 @@ describe('App', () => {
     expect(compiled.querySelector('app-footer')).toBeTruthy();
   });
 
-  it('should lazy-load the dashboard shell and default to /dashboard/ledger', async () => {
+  it('should lazy-load the dashboard shell and default to /dashboard/finance/ledger', async () => {
     const fixture = TestBed.createComponent(App);
     const router = TestBed.inject(Router);
     await router.navigateByUrl('/dashboard');
     await fixture.whenStable();
 
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(router.url).toBe('/dashboard/ledger');
+    expect(router.url).toBe('/dashboard/finance/ledger');
     expect(compiled.querySelector('app-header')).toBeTruthy();
     expect(compiled.querySelector('app-dashboard')).toBeTruthy();
+    expect(compiled.querySelector('app-finance')).toBeTruthy();
     expect(compiled.querySelector('app-ledger')).toBeTruthy();
     expect(compiled.querySelector('app-ledger h1')?.textContent?.trim()).toBe('Ledger');
     expect(compiled.querySelector('app-footer')).toBeTruthy();

@@ -11,17 +11,29 @@ export const routes: Routes = [
     children: [
       {
         path: '',
-        redirectTo: 'ledger',
+        redirectTo: 'finance',
         pathMatch: 'full',
       },
       {
-        path: 'ledger',
-        loadComponent: () => import('./dashboard/ledger/ledger').then((m) => m.LedgerComponent),
-      },
-      {
-        path: 'pro-formas',
-        loadComponent: () =>
-          import('./dashboard/pro-formas/pro-formas').then((m) => m.ProFormasComponent),
+        path: 'finance',
+        loadComponent: () => import('./dashboard/finance/finance').then((m) => m.FinanceComponent),
+        children: [
+          {
+            path: '',
+            redirectTo: 'ledger',
+            pathMatch: 'full',
+          },
+          {
+            path: 'ledger',
+            loadComponent: () =>
+              import('./dashboard/finance/ledger/ledger').then((m) => m.LedgerComponent),
+          },
+          {
+            path: 'pro-formas',
+            loadComponent: () =>
+              import('./dashboard/finance/pro-formas/pro-formas').then((m) => m.ProFormasComponent),
+          },
+        ],
       },
       {
         path: 'suppliers',
