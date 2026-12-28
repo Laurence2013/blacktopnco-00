@@ -1,7 +1,7 @@
 import { CurrencyPipe } from '@angular/common';
 import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { LedgerService, MasterCashbookDoc } from '../../services/finance/ledger/ledger.service';
+import { LedgerService, MasterCashbookDoc } from '../../../services/finance/ledger/ledger.service';
 
 @Component({
   selector: 'app-ledger',

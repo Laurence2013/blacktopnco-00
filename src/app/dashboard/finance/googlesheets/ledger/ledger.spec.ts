@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
-import { expectNoA11yViolations } from '../../../testing/axe.helper';
-import { LedgerService, MasterCashbookDoc } from '../../services/finance/ledger/ledger.service';
+import { expectNoA11yViolations } from '../../../../testing/axe.helper';
+import { LedgerService, MasterCashbookDoc } from '../../../services/finance/ledger/ledger.service';
 import { LedgerComponent } from './ledger';
 
 const UNSORTED_MOCK_DOCS: readonly MasterCashbookDoc[] = [
@@ -60,9 +60,8 @@ describe('LedgerComponent', () => {
     const fixture = await createFixture([]);
     const compiled = fixture.nativeElement as HTMLElement;
 
-    expect(compiled.querySelector('h1')?.textContent?.trim()).toBe('Ledger');
+    expect(compiled.querySelector('h2')?.textContent?.trim()).toBe('Ledger');
     expect(compiled.textContent).toContain('master-cashbook-00');
-    expect(compiled.textContent).toContain('supplier-invoices-00');
     expect(compiled.querySelector('.ledger-empty')?.textContent?.trim()).toBe(
       'No ledger documents loaded yet.',
     );
@@ -83,7 +82,6 @@ describe('LedgerComponent', () => {
     const rows = Array.from(compiled.querySelectorAll<HTMLTableRowElement>('tr.ledger-row'));
     expect(rows).toHaveLength(2);
 
-    // Earlier date (cb-018, 2026-12-23) must appear before later date (cb-020, 2026-12-27)
     expect(rows[0].textContent).toContain('cb-018');
     expect(rows[0].textContent).toContain('2026-12-23');
     expect(rows[0].textContent).toContain('£504.00');
@@ -99,6 +97,11 @@ describe('LedgerComponent', () => {
 
   it('has no AXE accessibility violations with rendered rows', async () => {
     const fixture = await createFixture(UNSORTED_MOCK_DOCS);
-    await expectNoA11yViolations(fixture.nativeElement as HTMLElement);
+    await expectNoA11yViolations(fixture.nativeElement as HTMLElement, {
+      rules: {
+        // Rendered inside GoogleSheetsComponent which provides the page h1
+        'page-has-heading-one': { enabled: false },
+      },
+    });
   });
 });

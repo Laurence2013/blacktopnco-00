@@ -1,0 +1,32 @@
+<section class="feature-view" aria-labelledby="googlesheets-heading">
+  <header class="feature-header">
+    <div class="sheet-tabs" role="tablist" aria-label="Google Sheets tabs">
+      <button
+        type="button"
+        role="tab"
+        class="sheet-tab-btn"
+        [class.sheet-tab-active]="activeTab() === 'ledger'"
+        [attr.aria-selected]="activeTab() === 'ledger'"
+        (click)="selectTab('ledger')"
+      >
+        Ledger
+      </button>
+      <button
+        type="button"
+        role="tab"
+        class="sheet-tab-btn"
+        [class.sheet-tab-active]="activeTab() === 'supplier-invoice'"
+        [attr.aria-selected]="activeTab() === 'supplier-invoice'"
+        (click)="selectTab('supplier-invoice')"
+      >
+        Supplier Invoices
+      </button>
+    </div>
+  </header>
+
+  @if (activeTab() === 'ledger') {
+    <app-ledger />
+  } @else {
+    <app-supplier-invoice />
+  }
+</section>

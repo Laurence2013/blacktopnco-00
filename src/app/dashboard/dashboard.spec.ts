@@ -61,7 +61,7 @@ describe('DashboardComponent', () => {
 
     await router.navigateByUrl('/dashboard/finance');
     await fixture.whenStable();
-    expect(router.url).toBe('/dashboard/finance/ledger');
+    expect(router.url).toBe('/dashboard/finance/googlesheets');
 
     await router.navigateByUrl('/dashboard/finance/pro-formas');
     await fixture.whenStable();

@@ -16,13 +16,13 @@ describe('FinanceComponent', () => {
     await fixture.whenStable();
   });
 
-  it('renders heading and child nav links for Ledger and Pro formas', () => {
+  it('renders heading and child nav links for Google Sheets and Pro formas', () => {
     const compiled = fixture.nativeElement as HTMLElement;
 
     expect(compiled.querySelector('h1')?.textContent?.trim()).toBe('Finance');
 
     const links = Array.from(compiled.querySelectorAll<HTMLAnchorElement>('nav a'));
-    expect(links.map((link) => link.textContent?.trim())).toEqual(['Ledger', 'Pro formas']);
+    expect(links.map((link) => link.textContent?.trim())).toEqual(['Google Sheets', 'Pro formas']);
   });
 
   it('has no AXE accessibility violations', async () => {

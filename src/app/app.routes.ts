@@ -70,13 +70,20 @@ export const routes: Routes = [
         children: [
           {
             path: '',
-            redirectTo: 'ledger',
+            redirectTo: 'googlesheets',
             pathMatch: 'full',
           },
           {
-            path: 'ledger',
+            path: 'googlesheets',
             loadComponent: () =>
-              import('./dashboard/finance/ledger/ledger').then((m) => m.LedgerComponent),
+              import('./dashboard/finance/googlesheets/googlesheets').then(
+                (m) => m.GoogleSheetsComponent,
+              ),
+          },
+          {
+            path: 'ledger',
+            redirectTo: 'googlesheets',
+            pathMatch: 'full',
           },
           {
             path: 'pro-formas',

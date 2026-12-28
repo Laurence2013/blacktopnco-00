@@ -152,21 +152,8 @@
   border-radius: 9999px;
   font-size: 0.75rem;
   font-weight: 600;
-  text-transform: capitalize;
   border: 1px solid rgba(255, 255, 255, 0.2);
   color: #e2e8f0;
-}
-
-.badge-in {
-  border-color: rgba(134, 239, 172, 0.4);
-  background-color: rgba(34, 197, 94, 0.14);
-  color: #bbf7d0;
-}
-
-.badge-out {
-  border-color: rgba(252, 165, 165, 0.4);
-  background-color: rgba(239, 68, 68, 0.14);
-  color: #fecaca;
 }
 
 .receipt-link {

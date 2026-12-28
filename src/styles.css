@@ -3,5 +3,5 @@
 @import 'tailwindcss';
 
 :root {
-  --shell-max-width: calc(72rem + 50px);
+  --shell-max-width: calc(72rem + 250px);
 }

@@ -1,0 +1,84 @@
+<section class="feature-view" aria-labelledby="supplier-invoice-heading">
+  <header class="feature-header">
+    <h2 id="supplier-invoice-heading" class="feature-title">Supplier Invoices</h2>
+    <a class="sheet-link" [href]="sheetUrl" target="_blank" rel="noopener noreferrer">
+      Open in Google Sheets<span class="sr-only"> (opens in a new tab)</span>
+    </a>
+  </header>
+
+  <div class="tab-placeholders">
+    <section class="ledger-section" aria-labelledby="supplier-invoices-heading">
+      <div class="section-header">
+        <h3 id="supplier-invoices-heading" class="placeholder-title">supplier-invoices-00</h3>
+        <span class="doc-count">{{ sortedSupplierInvoices().length }} rows</span>
+      </div>
+
+      <div class="ledger-table-wrap" tabindex="0" role="region" aria-label="Supplier invoice rows">
+        <table class="ledger-table">
+          <caption class="sr-only">Supplier invoice entries ordered by date</caption>
+          <thead>
+            <tr>
+              <th scope="col">ID</th>
+              <th scope="col">Invoice Date</th>
+              <th scope="col">Invoice #</th>
+              <th scope="col">Supplier</th>
+              <th scope="col">Tier</th>
+              <th scope="col" class="num-col">Net Goods</th>
+              <th scope="col" class="num-col">Carriage</th>
+              <th scope="col" class="num-col">VAT</th>
+              <th scope="col" class="num-col">Gross Paid</th>
+              <th scope="col">Payment</th>
+              <th scope="col">Status</th>
+              <th scope="col">Variance</th>
+              <th scope="col">PDF</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (invoice of sortedSupplierInvoices(); track invoice.id) {
+              <tr class="ledger-row">
+                <td class="mono-cell doc-id">{{ invoice.id }}</td>
+                <td class="mono-cell nowrap-cell">{{ invoice.invoiceDate }}</td>
+                <td class="mono-cell nowrap-cell">{{ invoice.invoiceNumber }}</td>
+                <td>{{ invoice.supplier }}</td>
+                <td>{{ invoice.supplierTier }}</td>
+                <td class="num-col mono-cell">{{ invoice.netGoodsGbp | currency: 'GBP' }}</td>
+                <td class="num-col mono-cell">
+                  {{ invoice.carriageFreightGbp | currency: 'GBP' }}
+                </td>
+                <td class="num-col mono-cell">{{ invoice.vatGbp | currency: 'GBP' }}</td>
+                <td class="num-col mono-cell gross-cell">
+                  {{ invoice.grossPaidGbp | currency: 'GBP' }}
+                </td>
+                <td>{{ invoice.paymentMethod }}</td>
+                <td class="nowrap-cell">
+                  <span class="direction-badge">{{ invoice.orderAndDeliveryStatus }}</span>
+                </td>
+                <td>{{ invoice.goodsInVariance }}</td>
+                <td class="nowrap-cell">
+                  @if (invoice.invoicePdfLink; as pdfUrl) {
+                    <a
+                      class="receipt-link"
+                      [href]="pdfUrl"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      View<span class="sr-only">
+                        invoice PDF for {{ invoice.id }} (opens in a new tab)</span
+                      >
+                    </a>
+                  } @else {
+                    <span class="muted-cell">&mdash;</span>
+                  }
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="13" class="ledger-empty">No supplier invoice documents loaded yet.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</section>
