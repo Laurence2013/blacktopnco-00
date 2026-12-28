@@ -8,7 +8,7 @@
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "emulators": "firebase emulators:start --import=./.emulator-data --export-on-exit=./.emulator-data",
-    "seed:emulators": "node --env-file-if-exists=.env scripts/seed-emulators.ts",
+    "ledger:emulators": "node --env-file-if-exists=.env scripts/ledger-emulators.ts",
     "test:california-scents": "ng test --include=\"**/california-scents.schema.spec.ts\"",
     "test:product-data": "ng test --include=\"**/product-data.service.spec.ts\"",
     "serve:ssr:blacktopnco-01": "node dist/blacktopnco-01/server/server.mjs"
