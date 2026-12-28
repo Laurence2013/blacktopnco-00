@@ -74,6 +74,39 @@ rules_version = '2';
 //   - createdAt: timestamp (required, immutable)
 //   - updatedAt: timestamp (required)
 //
+// Collection: master-cashbook-00
+// Document ID: {entryId} (e.g. cb-001)
+// Fields:
+//   - date: string (required, YYYY-MM-DD, 10 chars)
+//   - counterparty: string (required, 1..120 chars)
+//   - description: string (required, 1..300 chars)
+//   - category: string (required, 1..80 chars)
+//   - entryType: string (required, enum: 'revenue' | 'expense' | 'financing')
+//   - cashflowDirection: string (required, enum: 'in' | 'out')
+//   - paymentSource: string (required, 1..80 chars)
+//   - netGbp: number (required, 0..1000000)
+//   - vatGbp: number (required, 0..1000000)
+//   - grossGbp: number (required, 0..1000000)
+//   - runningDemoBankBalanceGbp: number (required, -1000000..10000000)
+//   - runningDlaBalanceGbp: number (required, -1000000..10000000)
+//   - receiptLink: string | null (required, null or valid http/https URL <= 500 chars)
+//
+// Collection: supplier-invoices-00
+// Document ID: {invoiceId} (e.g. inv-demo-5001)
+// Fields:
+//   - invoiceDate: string (required, YYYY-MM-DD, 10 chars)
+//   - invoiceNumber: string (required, 1..64 chars)
+//   - supplier: string (required, 1..120 chars)
+//   - supplierTier: string (required, 1..80 chars)
+//   - netGoodsGbp: number (required, 0..1000000)
+//   - carriageFreightGbp: number (required, 0..1000000)
+//   - vatGbp: number (required, 0..1000000)
+//   - grossPaidGbp: number (required, 0..1000000)
+//   - paymentMethod: string (required, 1..80 chars)
+//   - orderAndDeliveryStatus: string (required, 1..80 chars)
+//   - goodsInVariance: string (required, 1..80 chars)
+//   - invoicePdfLink: string (required, valid http/https URL <= 500 chars)
+//
 // ===============================================================
 
 service cloud.firestore {
@@ -151,6 +184,12 @@ service cloud.firestore {
       return dateStr is string &&
         dateStr.size() <= 40 &&
         dateStr.matches('^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}.*Z?$');
+    }
+
+    function isValidIsoDateOnly(dateStr) {
+      return dateStr is string &&
+        dateStr.size() == 10 &&
+        dateStr.matches('^\\d{4}-\\d{2}-\\d{2}$');
     }
 
     function isValidList(listVal, maxSize) {
@@ -261,6 +300,59 @@ service cloud.firestore {
         data.updatedAt is timestamp;
     }
 
+    function isValidCashbookEntry(data) {
+      return hasOnlyAllowedFields([
+          'date', 'counterparty', 'description', 'category', 'entryType',
+          'cashflowDirection', 'paymentSource', 'netGbp', 'vatGbp', 'grossGbp',
+          'runningDemoBankBalanceGbp', 'runningDlaBalanceGbp', 'receiptLink'
+        ]) &&
+        hasRequiredFields([
+          'date', 'counterparty', 'description', 'category', 'entryType',
+          'cashflowDirection', 'paymentSource', 'netGbp', 'vatGbp', 'grossGbp',
+          'runningDemoBankBalanceGbp', 'runningDlaBalanceGbp', 'receiptLink'
+        ]) &&
+        isValidIsoDateOnly(data.date) &&
+        validStringLength(data, 'counterparty', 1, 120) &&
+        validStringLength(data, 'description', 1, 300) &&
+        validStringLength(data, 'category', 1, 80) &&
+        data.entryType in ['revenue', 'expense', 'financing'] &&
+        data.cashflowDirection in ['in', 'out'] &&
+        validStringLength(data, 'paymentSource', 1, 80) &&
+        data.netGbp is number && data.netGbp >= 0 && data.netGbp <= 1000000 &&
+        data.vatGbp is number && data.vatGbp >= 0 && data.vatGbp <= 1000000 &&
+        data.grossGbp is number && data.grossGbp >= 0 && data.grossGbp <= 1000000 &&
+        data.runningDemoBankBalanceGbp is number &&
+          data.runningDemoBankBalanceGbp >= -1000000 && data.runningDemoBankBalanceGbp <= 10000000 &&
+        data.runningDlaBalanceGbp is number &&
+          data.runningDlaBalanceGbp >= -1000000 && data.runningDlaBalanceGbp <= 10000000 &&
+        (data.receiptLink == null || isValidUrl(data.receiptLink));
+    }
+
+    function isValidSupplierInvoice(data) {
+      return hasOnlyAllowedFields([
+          'invoiceDate', 'invoiceNumber', 'supplier', 'supplierTier',
+          'netGoodsGbp', 'carriageFreightGbp', 'vatGbp', 'grossPaidGbp',
+          'paymentMethod', 'orderAndDeliveryStatus', 'goodsInVariance', 'invoicePdfLink'
+        ]) &&
+        hasRequiredFields([
+          'invoiceDate', 'invoiceNumber', 'supplier', 'supplierTier',
+          'netGoodsGbp', 'carriageFreightGbp', 'vatGbp', 'grossPaidGbp',
+          'paymentMethod', 'orderAndDeliveryStatus', 'goodsInVariance', 'invoicePdfLink'
+        ]) &&
+        isValidIsoDateOnly(data.invoiceDate) &&
+        validStringLength(data, 'invoiceNumber', 1, 64) &&
+        validStringLength(data, 'supplier', 1, 120) &&
+        validStringLength(data, 'supplierTier', 1, 80) &&
+        data.netGoodsGbp is number && data.netGoodsGbp >= 0 && data.netGoodsGbp <= 1000000 &&
+        data.carriageFreightGbp is number && data.carriageFreightGbp >= 0 && data.carriageFreightGbp <= 1000000 &&
+        data.vatGbp is number && data.vatGbp >= 0 && data.vatGbp <= 1000000 &&
+        data.grossPaidGbp is number && data.grossPaidGbp >= 0 && data.grossPaidGbp <= 1000000 &&
+        validStringLength(data, 'paymentMethod', 1, 80) &&
+        validStringLength(data, 'orderAndDeliveryStatus', 1, 80) &&
+        validStringLength(data, 'goodsInVariance', 1, 80) &&
+        isValidUrl(data.invoicePdfLink);
+    }
+
     // ===============================================================
     // Collection Rules
     // ===============================================================
@@ -316,6 +408,22 @@ service cloud.firestore {
       allow update: if isAdmin() &&
         isValidModerationItem(request.resource.data) &&
         areImmutableFieldsUnchanged(['authorUid', 'targetId', 'createdAt']);
+      allow delete: if isAdmin();
+    }
+
+    // Master Cashbook: admin-only internal financial ledger
+    match /master-cashbook-00/{entryId} {
+      allow read: if isAdmin();
+      allow create: if isAdmin() && isValidCashbookEntry(request.resource.data);
+      allow update: if isAdmin() && isValidCashbookEntry(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    // Supplier Invoices: admin-only internal supplier records
+    match /supplier-invoices-00/{invoiceId} {
+      allow read: if isAdmin();
+      allow create: if isAdmin() && isValidSupplierInvoice(request.resource.data);
+      allow update: if isAdmin() && isValidSupplierInvoice(request.resource.data);
       allow delete: if isAdmin();
     }
 
