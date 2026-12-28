@@ -1,14 +1,30 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
+import { of } from 'rxjs';
 import { routes } from '../app.routes';
 import { expectNoA11yViolations } from '../testing/axe.helper';
 import { DashboardComponent } from './dashboard';
+import { AdminAuthService } from './services/auth/admin-auth.service';
+import { LedgerService } from './services/finance/ledger/ledger.service';
 
 describe('DashboardComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [DashboardComponent],
-      providers: [provideRouter(routes)],
+      providers: [
+        provideRouter(routes),
+        {
+          provide: AdminAuthService,
+          useValue: {
+            isAdmin$: of(true),
+            signOut: () => of(undefined),
+          },
+        },
+        {
+          provide: LedgerService,
+          useValue: { getMasterCashbookDocs: () => of([]) },
+        },
+      ],
     }).compileComponents();
   });
 

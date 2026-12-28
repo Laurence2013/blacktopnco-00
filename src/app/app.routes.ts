@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { adminAuthGuard } from './dashboard/guards/admin-auth.guard';
 
 export const routes: Routes = [
   {
@@ -44,7 +45,13 @@ export const routes: Routes = [
     ],
   },
   {
+    path: 'dashboard/login',
+    loadComponent: () =>
+      import('./dashboard/login/login').then((m) => m.AdminLoginComponent),
+  },
+  {
     path: 'dashboard',
+    canActivate: [adminAuthGuard],
     loadComponent: () => import('./dashboard/dashboard').then((m) => m.DashboardComponent),
     children: [
       {

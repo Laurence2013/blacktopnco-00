@@ -1,4 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { LedgerService } from '../../services/finance/ledger/ledger.service';
 
 @Component({
   selector: 'app-ledger',
@@ -6,8 +8,17 @@ import { Component } from '@angular/core';
   styleUrl: './ledger.css',
 })
 export class LedgerComponent {
+  private readonly ledgerService = inject(LedgerService);
+
   protected readonly sheetUrl =
     'https://docs.google.com/spreadsheets/d/1o15uwdAEsj-yQj6OJkh-A7DJNfXb7NBjb5AgSWqW-Z4/edit';
 
-  // TODO: Connect RxJS data service here to load live Google Sheets data for master-cashbook-00 and supplier-invoices-00.
+  public constructor() {
+    this.ledgerService
+      .getMasterCashbookDocs()
+      .pipe(takeUntilDestroyed())
+      .subscribe((docs) => {
+        console.log('[LedgerComponent] master-cashbook-00 docs:', docs);
+      });
+  }
 }

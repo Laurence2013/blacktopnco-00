@@ -4,7 +4,10 @@
       <span>BlackTop &amp; Co</span>
       <span class="admin-tag">Admin</span>
     </p>
-    <a class="storefront-link" routerLink="/">View Storefront</a>
+    <div class="admin-header-actions">
+      <button type="button" class="sign-out-btn" (click)="signOut()">Sign Out</button>
+      <a class="storefront-link" routerLink="/">View Storefront</a>
+    </div>
   </div>
 </header>
 

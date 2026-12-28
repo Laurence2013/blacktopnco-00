@@ -1,14 +1,30 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
+import { BehaviorSubject, of } from 'rxjs';
 import { App } from './app';
 import { routes } from './app.routes';
+import { AdminAuthService } from './dashboard/services/auth/admin-auth.service';
 import { expectNoA11yViolations } from './testing/axe.helper';
 
 describe('App', () => {
+  let isAdminSubject: BehaviorSubject<boolean>;
+
   beforeEach(async () => {
+    isAdminSubject = new BehaviorSubject<boolean>(false);
+
     await TestBed.configureTestingModule({
       imports: [App],
-      providers: [provideRouter(routes)],
+      providers: [
+        provideRouter(routes),
+        {
+          provide: AdminAuthService,
+          useValue: {
+            isAdmin$: isAdminSubject.asObservable(),
+            signIn: () => of(true),
+            signOut: () => of(undefined),
+          },
+        },
+      ],
     }).compileComponents();
   });
 
@@ -54,7 +70,23 @@ describe('App', () => {
     expect(compiled.querySelector('app-footer')).toBeTruthy();
   });
 
-  it('should lazy-load the dashboard shell and default to /dashboard/overview without storefront chrome', async () => {
+  it('should redirect unauthenticated /dashboard requests to /dashboard/login', async () => {
+    const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/dashboard');
+    await fixture.whenStable();
+
+    const compiled = fixture.nativeElement as HTMLElement;
+    expect(router.url).toBe('/dashboard/login');
+    expect(compiled.querySelector('app-admin-login')).toBeTruthy();
+    expect(compiled.querySelector('h1')?.textContent?.trim()).toBe('Admin Sign In');
+
+    await expectNoA11yViolations(compiled);
+  });
+
+  it('should lazy-load the dashboard shell for authenticated admins and default to /dashboard/overview without storefront chrome', async () => {
+    isAdminSubject.next(true);
+
     const fixture = TestBed.createComponent(App);
     const router = TestBed.inject(Router);
     await router.navigateByUrl('/dashboard');

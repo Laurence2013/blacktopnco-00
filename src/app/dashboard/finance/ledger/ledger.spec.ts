@@ -1,5 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { of } from 'rxjs';
 import { expectNoA11yViolations } from '../../../testing/axe.helper';
+import { LedgerService } from '../../services/finance/ledger/ledger.service';
 import { LedgerComponent } from './ledger';
 
 describe('LedgerComponent', () => {
@@ -8,6 +10,12 @@ describe('LedgerComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [LedgerComponent],
+      providers: [
+        {
+          provide: LedgerService,
+          useValue: { getMasterCashbookDocs: () => of([]) },
+        },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(LedgerComponent);
