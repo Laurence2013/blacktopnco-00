@@ -2,228 +2,49 @@
   display: block;
 }
 
-.overview-page {
-  max-width: 1020px;
-  padding: 20px 24px;
-  box-sizing: border-box;
-  background-color: #0b0d10;
-  color: #f8fafc;
-  border-radius: 12px;
-  font-family:
-    system-ui,
-    -apple-system,
-    BlinkMacSystemFont,
-    'Segoe UI',
-    Roboto,
-    sans-serif;
-}
-
-.overview-header {
+.feature-view {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 1.5rem;
+  max-width: 64rem;
 }
 
-.title-row,
-.controls-row,
-.kpi-section-header {
+.feature-header {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  justify-content: space-between;
+  gap: 1rem;
 }
 
-.overview-title {
+.feature-title {
   margin: 0;
-  font-size: 1.75rem;
+  font-size: clamp(1.5rem, 3vw, 2rem);
   font-weight: 700;
   color: #f8fafc;
 }
 
-.overview-subtitle {
-  margin: 0;
-  font-size: 0.9375rem;
-  color: #cbd5e1;
-  line-height: 1.5;
-}
-
-.annotation-pill,
-.kpi-trend,
-.kpi-route {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-}
-
-.annotation-pill {
-  display: inline-block;
-  margin: 0;
-  padding: 3px 8px;
-  border: 1px dashed rgba(148, 163, 184, 0.55);
-  border-radius: 6px;
-  background-color: #13161b;
-  color: #cbd5e1;
-  font-size: 0.75rem;
-  line-height: 1.4;
-}
-
-.annotation-pill-block {
-  align-self: flex-start;
-}
-
-.timeframe-toggle {
-  display: inline-flex;
-  padding: 3px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: 9999px;
-  background-color: #13161b;
-  gap: 2px;
-}
-
-.toggle-btn {
-  padding: 5px 14px;
-  border: 0;
-  border-radius: 9999px;
-  background: transparent;
-  color: #cbd5e1;
-  font-size: 0.8125rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.toggle-btn.active {
-  background: #f8fafc;
-  color: #0b0d10;
-}
-
-.annotations-toggle-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 12px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: 9999px;
-  background-color: #13161b;
-  color: #f8fafc;
-  font-size: 0.8125rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.status-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background-color: #fde68a;
-}
-
-.status-dot-off {
-  background-color: transparent;
-  border: 1px solid #94a3b8;
-}
-
-.toggle-btn:focus-visible,
-.annotations-toggle-btn:focus-visible,
-.kpi-card:focus-visible {
-  outline: 3px solid #f59e0b;
-  outline-offset: 2px;
-}
-
-.section-divider {
-  border: 0;
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
-  margin: 18px 0;
-}
-
-.kpi-section {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 16px;
-  border: 1px dashed rgba(148, 163, 184, 0.45);
-  border-radius: 12px;
-  background-color: #0f1217;
-}
-
-.kpi-section-title {
-  margin: 0;
-  font-size: 0.8125rem;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  color: #f8fafc;
-}
-
-.kpi-section-meta {
-  font-size: 0.8125rem;
-  color: #94a3b8;
-}
-
-.kpi-grid {
+.tab-placeholders {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
+  gap: 1rem;
 }
 
-.kpi-card {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 8px;
-  padding: 18px;
+.placeholder-card {
+  padding: 1.25rem;
+  border-radius: 0.75rem;
   border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 12px;
   background-color: #13161b;
-  color: #f8fafc;
-  text-decoration: none;
-  transition:
-    border-color 150ms ease,
-    box-shadow 150ms ease;
 }
 
-.kpi-card:hover {
-  border-color: rgba(253, 230, 138, 0.45);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
-}
-
-.kpi-label {
-  font-size: 0.8125rem;
+.placeholder-title {
+  margin: 0 0 0.375rem;
+  font-size: 1.0625rem;
   font-weight: 600;
-  color: #cbd5e1;
-}
-
-.kpi-value {
-  font-size: 1.75rem;
-  font-weight: 700;
-  line-height: 1.15;
   color: #f8fafc;
 }
 
-.kpi-trend {
-  padding: 2px 8px;
-  border: 1px solid rgba(253, 230, 138, 0.3);
-  border-radius: 9999px;
-  background-color: rgba(245, 158, 11, 0.12);
-  color: #fde68a;
-  font-size: 0.75rem;
-}
-
-.kpi-route {
-  font-size: 0.75rem;
-  color: #94a3b8;
-}
-
-@media (max-width: 768px) {
-  .kpi-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 520px) {
-  .kpi-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .kpi-card {
-    transition: none;
-  }
+.placeholder-text {
+  margin: 0;
+  font-size: 0.875rem;
+  color: #cbd5e1;
 }
