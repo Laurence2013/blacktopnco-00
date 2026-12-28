@@ -1,8 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { firstValueFrom } from 'rxjs';
 import { MOCK_KPI_CARDS } from '../../../data/overview-kpi.mock';
-import { MasterCashbookEntry } from '../../interfaces/cashbook-entry.interface';
-import { calculateRevenueCashflow, OverviewService } from './overview.service';
+import { MasterCashbookEntry } from '../../interfaces/overview/cashbook-entry.interface';
+import { calculateRevenueCashflow } from './helpers/revenue-cashflow-calculation';
+import { OverviewService } from './overview.service';
 
 function makeEntry(
   overrides: Partial<MasterCashbookEntry> & Pick<MasterCashbookEntry, 'id' | 'date'>,

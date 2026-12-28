@@ -1,4 +1,4 @@
-import { OverviewTimeframe, KpiCardData } from '../dashboard/interfaces/overview-kpi.interface';
+import { OverviewTimeframe, KpiCardData } from '../dashboard/interfaces/overview/overview-kpi.interface';
 
 export const MOCK_KPI_CARDS: Readonly<Record<OverviewTimeframe, readonly KpiCardData[]>> = {
   '7d': [

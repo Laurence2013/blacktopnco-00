@@ -3,7 +3,7 @@ import { Component, inject, signal } from '@angular/core';
 import { toObservable } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { switchMap } from 'rxjs';
-import { OverviewTimeframe } from '../interfaces/overview-kpi.interface';
+import { OverviewTimeframe } from '../interfaces/overview/overview-kpi.interface';
 import { OverviewService } from '../services/overview/overview.service';
 
 @Component({
