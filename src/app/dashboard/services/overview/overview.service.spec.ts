@@ -52,6 +52,17 @@ describe('OverviewService', () => {
     expect(cards).toEqual(MOCK_KPI_CARDS['30d']);
     expect(cards[0]).not.toBe(MOCK_KPI_CARDS['30d'][0]);
   });
+
+  it('exposes 7d and 30d summaries via revenueCashflowCalc()', async () => {
+    const summaries = await firstValueFrom(
+      service.revenueCashflowCalc(new Date('2026-12-28T12:00:00Z')),
+    );
+
+    expect(summaries['7d'].formattedValue).toBe('£0');
+    expect(summaries['7d'].formattedTrend).toBe('0.0% vs prev');
+    expect(summaries['30d'].formattedValue).toBe('£0');
+    expect(summaries['30d'].formattedTrend).toBe('0.0% vs prev');
+  });
 });
 
 describe('calculateRevenueCashflow', () => {

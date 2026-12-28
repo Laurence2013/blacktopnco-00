@@ -17,15 +17,10 @@ export class OverviewComponent {
 
   protected readonly timeframe = signal<OverviewTimeframe>('7d');
   protected readonly showAnnotations = signal(true);
-
-  protected readonly kpiCards$ = toObservable(this.timeframe).pipe(
-    switchMap((range) => this.overviewService.getKpiCards(range)),
-  );
-
+	protected readonly kpiCards$ = toObservable(this.timeframe).pipe(switchMap((range) => this.overviewService.getKpiCards(range)));
   protected setTimeframe(range: OverviewTimeframe): void {
     this.timeframe.set(range);
   }
-
   protected toggleAnnotations(): void {
     this.showAnnotations.update((current) => !current);
   }

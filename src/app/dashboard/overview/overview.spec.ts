@@ -35,32 +35,31 @@ describe('OverviewComponent', () => {
     );
   });
 
-  it('renders all 5 KPI cards for 7d and updates when switching to 30d', async () => {
+  it('renders only the Revenue / Cashflow KPI card for 7d and updates when switching to 30d', async () => {
     const compiled = fixture.nativeElement as HTMLElement;
 
-    const verifyCards = (expected: typeof MOCK_KPI_CARDS['7d']) => {
+    const verifyRevenueCard = (expectedCards: typeof MOCK_KPI_CARDS['7d']) => {
+      const expected = expectedCards.filter((card) => card.id === 'revenue');
       const cards = Array.from(compiled.querySelectorAll<HTMLAnchorElement>('a.kpi-card'));
-      expect(cards).toHaveLength(expected.length);
+      expect(cards).toHaveLength(1);
 
-      cards.forEach((card, index) => {
-        expect(card.querySelector('.kpi-label')?.textContent?.trim()).toBe(expected[index].label);
-        expect(card.querySelector('.kpi-value')?.textContent?.trim()).toBe(expected[index].value);
-        expect(card.querySelector('.kpi-trend')?.textContent?.trim()).toBe(expected[index].trend);
-        expect(card.querySelector('.kpi-route')?.textContent?.trim()).toBe(
-          `-> ${expected[index].routeLink}`,
-        );
-        expect(card.getAttribute('href')).toBe(expected[index].routeLink);
-      });
+      expect(cards[0].querySelector('.kpi-label')?.textContent?.trim()).toBe(expected[0].label);
+      expect(cards[0].querySelector('.kpi-value')?.textContent?.trim()).toBe(expected[0].value);
+      expect(cards[0].querySelector('.kpi-trend')?.textContent?.trim()).toBe(expected[0].trend);
+      expect(cards[0].querySelector('.kpi-route')?.textContent?.trim()).toBe(
+        `-> ${expected[0].routeLink}`,
+      );
+      expect(cards[0].getAttribute('href')).toBe(expected[0].routeLink);
     };
 
-    verifyCards(MOCK_KPI_CARDS['7d']);
+    verifyRevenueCard(MOCK_KPI_CARDS['7d']);
 
     const buttons = compiled.querySelectorAll<HTMLButtonElement>('.timeframe-toggle .toggle-btn');
     buttons[1].click();
     await fixture.whenStable();
 
     expect(buttons[1].classList.contains('active')).toBe(true);
-    verifyCards(MOCK_KPI_CARDS['30d']);
+    verifyRevenueCard(MOCK_KPI_CARDS['30d']);
   });
 
   it('toggles wireframe annotation pills on and off', async () => {
