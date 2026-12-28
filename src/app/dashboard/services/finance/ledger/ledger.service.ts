@@ -4,8 +4,21 @@ import { collection, getDocs } from 'firebase/firestore';
 import { catchError, from, map, Observable, of } from 'rxjs';
 import { FirebaseService } from '../../../../services/firebase.service';
 
-export interface MasterCashbookDoc extends Record<string, unknown> {
+export interface MasterCashbookDoc {
   id: string;
+  date: string;
+  counterparty: string;
+  description: string;
+  category: string;
+  entryType: 'revenue' | 'expense' | 'financing';
+  cashflowDirection: 'in' | 'out';
+  paymentSource: string;
+  netGbp: number;
+  vatGbp: number;
+  grossGbp: number;
+  runningDemoBankBalanceGbp: number;
+  runningDlaBalanceGbp: number;
+  receiptLink: string | null;
 }
 
 @Service()
@@ -23,7 +36,7 @@ export class LedgerService {
       map((snapshot) =>
         snapshot.docs.map((doc) => ({
           id: doc.id,
-          ...doc.data(),
+          ...(doc.data() as Omit<MasterCashbookDoc, 'id'>),
         })),
       ),
       catchError((error: unknown) => {

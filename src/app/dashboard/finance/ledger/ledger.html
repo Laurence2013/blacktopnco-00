@@ -7,9 +7,80 @@
   </header>
 
   <div class="tab-placeholders">
-    <section class="placeholder-card" aria-labelledby="master-cashbook-heading">
-      <h2 id="master-cashbook-heading" class="placeholder-title">master-cashbook-00</h2>
-      <p class="placeholder-text">Placeholder section for the master-cashbook-00 tab.</p>
+    <section class="ledger-section" aria-labelledby="master-cashbook-heading">
+      <div class="section-header">
+        <h2 id="master-cashbook-heading" class="placeholder-title">master-cashbook-00</h2>
+        <span class="doc-count">{{ sortedLedgerDetails().length }} rows</span>
+      </div>
+
+      <div class="ledger-table-wrap" tabindex="0" role="region" aria-label="Master cashbook rows">
+        <table class="ledger-table">
+          <caption class="sr-only">Master cashbook entries ordered by date</caption>
+          <thead>
+            <tr>
+              <th scope="col">ID</th>
+              <th scope="col">Date</th>
+              <th scope="col">Counterparty</th>
+              <th scope="col">Description</th>
+              <th scope="col">Category</th>
+              <th scope="col">Type</th>
+              <th scope="col">Source</th>
+              <th scope="col" class="num-col">Net</th>
+              <th scope="col" class="num-col">VAT</th>
+              <th scope="col" class="num-col">Gross</th>
+              <th scope="col" class="num-col">Bank Bal</th>
+              <th scope="col" class="num-col">DLA Bal</th>
+              <th scope="col">Receipt</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (doc of sortedLedgerDetails(); track doc.id) {
+              <tr class="ledger-row">
+                <td class="mono-cell doc-id">{{ doc.id }}</td>
+                <td class="mono-cell nowrap-cell">{{ doc.date }}</td>
+                <td>{{ doc.counterparty }}</td>
+                <td>{{ doc.description }}</td>
+                <td>{{ doc.category }}</td>
+                <td class="nowrap-cell">
+                  <span
+                    class="direction-badge"
+                    [class.badge-in]="doc.cashflowDirection === 'in'"
+                    [class.badge-out]="doc.cashflowDirection === 'out'"
+                  >
+                    {{ doc.entryType }} &middot; {{ doc.cashflowDirection }}
+                  </span>
+                </td>
+                <td>{{ doc.paymentSource }}</td>
+                <td class="num-col mono-cell">{{ doc.netGbp | currency: 'GBP' }}</td>
+                <td class="num-col mono-cell">{{ doc.vatGbp | currency: 'GBP' }}</td>
+                <td class="num-col mono-cell gross-cell">{{ doc.grossGbp | currency: 'GBP' }}</td>
+                <td class="num-col mono-cell">
+                  {{ doc.runningDemoBankBalanceGbp | currency: 'GBP' }}
+                </td>
+                <td class="num-col mono-cell">{{ doc.runningDlaBalanceGbp | currency: 'GBP' }}</td>
+                <td class="nowrap-cell">
+                  @if (doc.receiptLink; as receiptUrl) {
+                    <a
+                      class="receipt-link"
+                      [href]="receiptUrl"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      View<span class="sr-only"> receipt for {{ doc.id }} (opens in a new tab)</span>
+                    </a>
+                  } @else {
+                    <span class="muted-cell">&mdash;</span>
+                  }
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="13" class="ledger-empty">No ledger documents loaded yet.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
     </section>
 
     <section class="placeholder-card" aria-labelledby="supplier-invoices-heading">
