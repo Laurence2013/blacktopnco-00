@@ -72,6 +72,12 @@ You are an expert in TypeScript, Angular, and scalable web application developme
 - Keep shared services and Storefront components SSR-safe: never call browser-only globals (`window`, `document`, `localStorage`, `location`) unconditionally in constructors or field initializers; guard them with `isPlatformBrowser(inject(PLATFORM_ID))` or `afterNextRender()`.
 - Do NOT start long-lived client-only listeners or timers (such as Firebase Auth `onAuthStateChanged` or `setInterval`) on the server platform so SSR renders complete cleanly without hanging.
 
+## Firebase & Local Emulators
+
+- Use `FirebaseService` (`src/app/services/firebase.service.ts`, modular `firebase` Web SDK) inside `src/app/`; keep `firebase-admin` strictly in Node scripts (`scripts/`) or server-only code—never import it in browser components or client services.
+- Local development uses the Firebase Emulator Suite (`npm run emulators` and `npm run seed:emulators`) targeting project ID `blacktopnco-00-2cb95`.
+- Keep `firestore.rules` updated whenever adding new Firestore collections accessed by the Angular app.
+
 ## Ignore archived files
 
 - Ignore all files inside docs/archive-00/ unless explicitly referenced—they contain superseded specs.

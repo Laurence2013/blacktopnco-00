@@ -8,6 +8,7 @@
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "emulators": "firebase emulators:start --import=./.emulator-data --export-on-exit=./.emulator-data",
+    "seed:emulators": "node --env-file-if-exists=.env scripts/seed-emulators.ts",
     "test:california-scents": "ng test --include=\"**/california-scents.schema.spec.ts\"",
     "test:product-data": "ng test --include=\"**/product-data.service.spec.ts\"",
     "serve:ssr:blacktopnco-01": "node dist/blacktopnco-01/server/server.mjs"
@@ -37,6 +38,7 @@
     "@types/express": "^5.0.1",
     "@types/node": "^22.12.0",
     "axe-core": "^4.14.1",
+    "firebase-admin": "^14.7.0",
     "firebase-tools": "^15.37.0",
     "jsdom": "^28.0.0",
     "postcss": "^8.5.3",
