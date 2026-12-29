@@ -75,7 +75,8 @@ You are an expert in TypeScript, Angular, and scalable web application developme
 ## Firebase & Local Emulators
 
 - Use `FirebaseService` (`src/app/services/firebase.service.ts`, modular `firebase` Web SDK) inside `src/app/`; keep `firebase-admin` strictly in Node scripts (`scripts/`) or server-only code—never import it in browser components or client services.
-- Local development uses the Firebase Emulator Suite (`npm run emulators` and `npm run seed:emulators`) targeting project ID `blacktopnco-00-2cb95`.
+- Admin Dashboard routes (`/dashboard`, `/dashboard/**`) are protected by `adminAuthGuard` (`src/app/dashboard/guards/admin-auth.guard.ts`) and `AdminAuthService` (`src/app/dashboard/services/auth/admin-auth.service.ts`), redirecting unauthenticated or non-admin users (`claims['admin'] !== true`) to `/dashboard/login` (`AdminLoginComponent`).
+- Local development uses the Firebase Emulator Suite (`npm run emulators` and `npm run ledger:emulators`) configured via `.env` (see `.env.example`) targeting project ID `blacktopnco-00-2cb95`.
 - Keep `firestore.rules` updated whenever adding new Firestore collections accessed by the Angular app.
 
 ## Ignore archived files
