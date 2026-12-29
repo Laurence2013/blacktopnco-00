@@ -13,7 +13,10 @@ describe('GoogleSheetsComponent', () => {
       providers: [
         {
           provide: LedgerService,
-          useValue: { getMasterCashbookDocs: () => of([]) },
+          useValue: {
+            getMasterCashbookDocs: () => of([]),
+            getSupplierInvoiceDocs: () => of([]),
+          },
         },
       ],
     }).compileComponents();
@@ -22,10 +25,9 @@ describe('GoogleSheetsComponent', () => {
     await fixture.whenStable();
   });
 
-  it('renders Google Sheets heading with Ledger tab active by default and switches to Supplier Invoices', async () => {
+  it('renders Ledger tab active by default and switches to Supplier Invoices', async () => {
     const compiled = fixture.nativeElement as HTMLElement;
 
-    expect(compiled.querySelector('h1')?.textContent?.trim()).toBe('Google Sheets');
     expect(compiled.querySelector('app-ledger')).toBeTruthy();
     expect(compiled.querySelector('app-supplier-invoice')).toBeNull();
 

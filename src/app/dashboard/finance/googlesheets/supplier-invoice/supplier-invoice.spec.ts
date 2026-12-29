@@ -1,20 +1,63 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { of } from 'rxjs';
 import { expectNoA11yViolations } from '../../../../testing/axe.helper';
+import { SupplierInvoiceDocs } from '../../../services/finance/interfaces/master-cashbook-doc.interface';
+import { LedgerService } from '../../../services/finance/ledger/ledger.service';
 import { SupplierInvoiceComponent } from './supplier-invoice';
 
-describe('SupplierInvoiceComponent', () => {
-  let fixture: ComponentFixture<SupplierInvoiceComponent>;
+const UNSORTED_MOCK_INVOICES: readonly SupplierInvoiceDocs[] = [
+  {
+    id: 'inv-demo-5006',
+    invoiceDate: '2026-12-22',
+    invoiceNumber: 'DEMO-5006',
+    supplier: 'Harbour Fragrance Imports Ltd',
+    supplierTier: 'Tier 2 (Regional Wholesaler)',
+    netGoodsGbp: 410,
+    carriageFreightGbp: 20,
+    vatGbp: 86,
+    grossPaidGbp: 516,
+    paymentMethod: 'Demo Bank Business',
+    orderAndDeliveryStatus: 'Pro-Forma Paid',
+    goodsInVariance: 'Pending Delivery',
+    invoicePdfLink: 'https://example.com/invoices/demo-5006.pdf',
+  },
+  {
+    id: 'inv-demo-5001',
+    invoiceDate: '2026-10-18',
+    invoiceNumber: 'DEMO-5001',
+    supplier: 'Acme Wholesale Distributors Ltd',
+    supplierTier: 'Tier 1 (Master Distributor)',
+    netGoodsGbp: 250,
+    carriageFreightGbp: 0,
+    vatGbp: 50,
+    grossPaidGbp: 300,
+    paymentMethod: 'Demo Bank Business',
+    orderAndDeliveryStatus: 'Delivered',
+    goodsInVariance: 'None (Exact Match)',
+    invoicePdfLink: 'https://example.com/invoices/demo-5001.pdf',
+  },
+];
 
-  beforeEach(async () => {
+describe('SupplierInvoiceComponent', () => {
+  async function createFixture(docs: readonly SupplierInvoiceDocs[]) {
     await TestBed.configureTestingModule({
       imports: [SupplierInvoiceComponent],
+      providers: [
+        {
+          provide: LedgerService,
+          useValue: { getSupplierInvoiceDocs: () => of([...docs]) },
+        },
+      ],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(SupplierInvoiceComponent);
+    const fixture: ComponentFixture<SupplierInvoiceComponent> =
+      TestBed.createComponent(SupplierInvoiceComponent);
     await fixture.whenStable();
-  });
+    return fixture;
+  }
 
-  it('renders Supplier Invoices table layout matching Ledger with empty state row', () => {
+  it('renders Supplier Invoices table layout matching Ledger with empty state row', async () => {
+    const fixture = await createFixture([]);
     const compiled = fixture.nativeElement as HTMLElement;
 
     expect(compiled.querySelector('h2')?.textContent?.trim()).toBe('Supplier Invoices');
@@ -25,7 +68,28 @@ describe('SupplierInvoiceComponent', () => {
     );
   });
 
-  it('has no AXE accessibility violations', async () => {
+  it('renders rows ordered chronologically by invoiceDate from getSupplierInvoices()', async () => {
+    const fixture = await createFixture(UNSORTED_MOCK_INVOICES);
+    const compiled = fixture.nativeElement as HTMLElement;
+
+    const rows = Array.from(compiled.querySelectorAll<HTMLTableRowElement>('tr.ledger-row'));
+    expect(rows).toHaveLength(2);
+
+    // Earlier date (inv-demo-5001, 2026-10-18) must appear before later date (inv-demo-5006, 2026-12-22)
+    expect(rows[0].textContent).toContain('inv-demo-5001');
+    expect(rows[0].textContent).toContain('2026-10-18');
+    expect(rows[0].textContent).toContain('£300.00');
+    expect(rows[0].querySelector('a.receipt-link')?.getAttribute('href')).toBe(
+      'https://example.com/invoices/demo-5001.pdf',
+    );
+
+    expect(rows[1].textContent).toContain('inv-demo-5006');
+    expect(rows[1].textContent).toContain('2026-12-22');
+    expect(rows[1].textContent).toContain('£516.00');
+  });
+
+  it('has no AXE accessibility violations with rendered rows', async () => {
+    const fixture = await createFixture(UNSORTED_MOCK_INVOICES);
     await expectNoA11yViolations(fixture.nativeElement as HTMLElement, {
       rules: {
         // Rendered inside GoogleSheetsComponent which provides the page h1
