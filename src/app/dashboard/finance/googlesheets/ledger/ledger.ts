@@ -24,11 +24,9 @@ export class LedgerComponent {
       (a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id),
     ),
   );
-
   public constructor() {
     this.getLedgerDetails();
   }
-
   public getLedgerDetails(): void {
     this.ledgerService
       .getMasterCashbookDocs()

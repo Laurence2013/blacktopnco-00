@@ -1,21 +1,6 @@
 import { CurrencyPipe } from '@angular/common';
 import { Component, computed, signal } from '@angular/core';
-
-export interface SupplierInvoiceDoc {
-  id: string;
-  invoiceDate: string;
-  invoiceNumber: string;
-  supplier: string;
-  supplierTier: string;
-  netGoodsGbp: number;
-  carriageFreightGbp: number;
-  vatGbp: number;
-  grossPaidGbp: number;
-  paymentMethod: string;
-  orderAndDeliveryStatus: string;
-  goodsInVariance: string;
-  invoicePdfLink: string | null;
-}
+import { SupplierInvoiceDocs } from '../../../services/finance/interfaces/master-cashbook-doc.interface';
 
 @Component({
   selector: 'app-supplier-invoice',
@@ -27,7 +12,7 @@ export class SupplierInvoiceComponent {
   protected readonly sheetUrl =
     'https://docs.google.com/spreadsheets/d/1o15uwdAEsj-yQj6OJkh-A7DJNfXb7NBjb5AgSWqW-Z4/edit';
 
-  protected readonly supplierInvoices = signal<readonly SupplierInvoiceDoc[]>([]);
+  protected readonly supplierInvoices = signal<readonly SupplierInvoiceDocs[]>([]);
   protected readonly sortedSupplierInvoices = computed(() =>
     [...this.supplierInvoices()].sort(
       (a, b) => a.invoiceDate.localeCompare(b.invoiceDate) || a.id.localeCompare(b.id),

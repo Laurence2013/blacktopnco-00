@@ -14,3 +14,19 @@ export interface MasterCashbookDoc {
   runningDlaBalanceGbp: number;
   receiptLink: string | null;
 }
+
+export interface SupplierInvoiceDocs {
+  id: string;
+  invoiceDate: string;
+  invoiceNumber: string;
+  supplier: string;
+  supplierTier: string;
+  netGoodsGbp: number;
+  carriageFreightGbp: number;
+  vatGbp: number;
+  grossPaidGbp: number;
+  paymentMethod: string;
+  orderAndDeliveryStatus: string;
+  goodsInVariance: string;
+  invoicePdfLink: string;
+}
