@@ -1,7 +1,7 @@
 import { CurrencyPipe } from '@angular/common';
 import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { SupplierInvoiceDocs } from '../../../services/finance/interfaces/master-cashbook-doc.interface';
+import { SupplierInvoiceDocs } from '../../../services/finance/interfaces/bookkeeping.interface';
 import { LedgerService } from '../../../services/finance/ledger/ledger.service';
 
 @Component({

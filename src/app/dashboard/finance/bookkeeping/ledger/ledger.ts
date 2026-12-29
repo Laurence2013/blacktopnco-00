@@ -3,7 +3,7 @@ import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 import { LedgerService } from '../../../services/finance/ledger/ledger.service';
-import { MasterCashbookDoc } from '../../../services/finance/interfaces/master-cashbook-doc.interface';
+import { MasterCashbookDoc } from '../../../services/finance/interfaces/bookkeeping.interface';
 
 @Component({
   selector: 'app-ledger',
