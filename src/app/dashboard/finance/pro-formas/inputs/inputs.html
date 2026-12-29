@@ -1,14 +1,62 @@
 <section class="feature-view" aria-labelledby="inputs-heading">
   <header class="feature-header">
     <h2 id="inputs-heading" class="feature-title">Inputs</h2>
+    <span class="doc-count">{{ sortedInputSections().length }} sections</span>
   </header>
 
   <div class="tab-placeholders">
-    <section class="placeholder-card" aria-labelledby="inputs-placeholder-heading">
-      <h3 id="inputs-placeholder-heading" class="placeholder-title">inputs-00</h3>
-      <p class="placeholder-text">
-        Placeholder section ready for future inputs-00 assumption groups.
-      </p>
-    </section>
+    @for (section of sectionViews(); track section.id) {
+      <section class="ledger-section" [attr.aria-labelledby]="'inputs-section-' + section.id">
+        <div class="section-header">
+          <h3 [id]="'inputs-section-' + section.id" class="placeholder-title">
+            {{ section.category }}
+          </h3>
+          <span class="doc-count">{{ section.rows.length }} variables</span>
+        </div>
+
+        <div
+          class="ledger-table-wrap"
+          tabindex="0"
+          role="region"
+          [attr.aria-label]="section.category + ' table'"
+        >
+          <table class="ledger-table">
+            <caption class="sr-only">
+              {{ section.category }} baseline inputs
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Parameter / Variable</th>
+                <th scope="col" class="num-col">Baseline Value</th>
+                <th scope="col">Unit</th>
+                <th scope="col">Notes &amp; Source Rule</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (variable of section.rows; track variable.label) {
+                <tr class="ledger-row">
+                  <td class="param-cell">{{ variable.label }}</td>
+                  <td class="num-col mono-cell gross-cell">
+                    {{ formatBaselineValue(variable) }}
+                  </td>
+                  <td class="nowrap-cell">
+                    <span class="unit-badge">{{ variable.unit }}</span>
+                  </td>
+                  <td class="notes-cell">{{ variable.notes }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    } @empty {
+      <section class="ledger-section" aria-labelledby="inputs-empty-heading">
+        <div class="section-header">
+          <h3 id="inputs-empty-heading" class="placeholder-title">inputs-00</h3>
+          <span class="doc-count">0 sections</span>
+        </div>
+        <p class="ledger-empty">No inputs-00 documents loaded yet.</p>
+      </section>
+    }
   </div>
 </section>

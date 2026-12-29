@@ -1,5 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { of } from 'rxjs';
 import { expectNoA11yViolations } from '../../../testing/axe.helper';
+import { ProFormasService } from '../../services/pro-formas/pro-formas.service';
 import { ProFormasComponent } from './pro-formas';
 
 describe('ProFormasComponent', () => {
@@ -8,6 +10,12 @@ describe('ProFormasComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [ProFormasComponent],
+      providers: [
+        {
+          provide: ProFormasService,
+          useValue: { getInputs: () => of([]) },
+        },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ProFormasComponent);

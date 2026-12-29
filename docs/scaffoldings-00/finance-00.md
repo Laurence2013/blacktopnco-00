@@ -16,7 +16,7 @@ Verify: ng test --include=src/app/dashboard/services/finance/ledger/ledger.servi
 
 ID: draft-01
 Status: completed
-Implement: src/app/dashboard/finance/googlesheets/supplier-invoice/supplier-invoice.ts
+Implement: src/app/dashboard/finance/bookkeeping/supplier-invoice/supplier-invoice.ts
 Verify: [
 		ng test --include=src/app/dashboard/finance/googlesheets/supplier-invoice/supplier-invoice.spec.ts,
 		ng test --include=src/app/dashboard/finance/googlesheets/googlesheets.spec.ts
@@ -28,5 +28,25 @@ Verify: [
 	3-01: PIPE 'takeUntilDestroyed(this.destroyRef)' AND subscribe -> 'this.supplierInvoices.set(docs)'
 
 ID: draft-02
+Status: completed
+Implement: src/app/dashboard/services/pro-formas/pro-formas.service.ts
+Verify: ng test --include=src/app/dashboard/services/pro-formas/pro-formas.service.spec.ts
+1. IMPORT 'InputSectionDoc' FROM src/app/dashboard/interfaces/pro-formas.interface.ts AND INJECT 'FirebaseService' AND 'PLATFORM_ID' using 'inject()'.
+2. CREATE 'getInputs(): Observable<InputSectionDoc[]>{}'
+		2-00: IF !isPlatformBrowser(this.platformId) THEN RETURN of([]).
+		2-01: CONNECT to Firestore. GO TO Collection 'inputs-00', GET ALL documents RETURN as CODE 'snapshot.docs.map(...)'
+		2-02: IF Error THEN catch error CODE 'catchError(...)', log error CODE 'console.error(...)', AND return CODE 'of([])'
+
+ID: draft-03
 Status: in-progress
-Implement: 
+Implement: src/app/dashboard/finance/pro-formas/inputs/inputs.ts
+Verify: [
+		ng test --include=src/app/dashboard/finance/pro-formas/inputs/inputs.spec.ts,
+		ng test --include=src/app/dashboard/finance/pro-formas/pro-formas.spec.ts
+	]
+1. INJECT 'ProFormasService' AND 'DestroyRef' using 'inject()'. CODE 'private readonly proFormasService = inject(ProFormasService)'
+2. CREATE signal 'protected readonly inputSections = signal<readonly InputSectionDoc[]>([])' AND computed 'sortedInputSections' sorted by 'sectionOrder'.
+3. CREATE 'public constructor(){}' AND call 'this.getInputs()'.
+4. CREATE 'public getInputs(): void {...}'
+	4-00: CALL 'this.proFormasService.getInputs()'
+	4-01: PIPE 'takeUntilDestroyed(this.destroyRef)' AND subscribe -> 'this.inputSections.set(docs)'

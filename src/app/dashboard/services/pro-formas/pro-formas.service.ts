@@ -1,4 +1,32 @@
-import { Service } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import { inject, PLATFORM_ID, Service } from '@angular/core';
+import { collection, getDocs } from 'firebase/firestore';
+import { catchError, from, map, Observable, of } from 'rxjs';
+import { FirebaseService } from '../../../services/firebase.service';
+import { InputSectionDoc } from '../../interfaces/pro-formas.interface';
 
 @Service()
-export class ProFormasService {}
+export class ProFormasService {
+  private readonly firebase = inject(FirebaseService);
+  private readonly platformId = inject(PLATFORM_ID);
+
+  public getInputs(): Observable<InputSectionDoc[]> {
+    if (!isPlatformBrowser(this.platformId)) {
+      return of([]);
+    }
+
+    const inputsRef = collection(this.firebase.firestore, 'inputs-00');
+    return from(getDocs(inputsRef)).pipe(
+      map((snapshot) =>
+        snapshot.docs.map((doc) => ({
+          id: doc.id,
+          ...(doc.data() as Omit<InputSectionDoc, 'id'>),
+        })),
+      ),
+      catchError((error: unknown) => {
+        console.error('[ProFormasService] Failed to fetch inputs-00:', error);
+        return of([]);
+      }),
+    );
+  }
+}

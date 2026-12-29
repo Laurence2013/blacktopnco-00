@@ -107,6 +107,21 @@ rules_version = '2';
 //   - goodsInVariance: string (required, 1..80 chars)
 //   - invoicePdfLink: string (required, valid http/https URL <= 500 chars)
 //
+// Collection: inputs-00
+// Document ID: {sectionId} (e.g. capital-tax-vat-switch)
+// Fields:
+//   - sectionOrder: int (required, 1..100)
+//   - category: string (required, 1..120 chars)
+//   - variables: map (required, 1..50 variable entries)
+//
+// Collection: supplier-quotes-00
+// Document ID: {quoteId} (e.g. quote-01)
+// Fields:
+//   - supplier: string (required, 1..120 chars)
+//   - unitPriceExVatGbp: number (required, > 0 && <= 100000)
+//   - unitsOrdered: int (required, 1..1000000)
+//   - carriagePalletFeeGbp: number (required, 0..100000)
+//
 // ===============================================================
 
 service cloud.firestore {
@@ -353,6 +368,29 @@ service cloud.firestore {
         isValidUrl(data.invoicePdfLink);
     }
 
+    function isValidInputSection(data) {
+      return hasOnlyAllowedFields(['sectionOrder', 'category', 'variables']) &&
+        hasRequiredFields(['sectionOrder', 'category', 'variables']) &&
+        data.sectionOrder is int && data.sectionOrder >= 1 && data.sectionOrder <= 100 &&
+        validStringLength(data, 'category', 1, 120) &&
+        data.variables is map && data.variables.size() >= 1 && data.variables.size() <= 50;
+    }
+
+    function isValidSupplierQuote(data) {
+      return hasOnlyAllowedFields([
+          'supplier', 'unitPriceExVatGbp', 'unitsOrdered', 'carriagePalletFeeGbp'
+        ]) &&
+        hasRequiredFields([
+          'supplier', 'unitPriceExVatGbp', 'unitsOrdered', 'carriagePalletFeeGbp'
+        ]) &&
+        validStringLength(data, 'supplier', 1, 120) &&
+        data.unitPriceExVatGbp is number &&
+          data.unitPriceExVatGbp > 0 && data.unitPriceExVatGbp <= 100000 &&
+        data.unitsOrdered is int && data.unitsOrdered >= 1 && data.unitsOrdered <= 1000000 &&
+        data.carriagePalletFeeGbp is number &&
+          data.carriagePalletFeeGbp >= 0 && data.carriagePalletFeeGbp <= 100000;
+    }
+
     // ===============================================================
     // Collection Rules
     // ===============================================================
@@ -424,6 +462,22 @@ service cloud.firestore {
       allow read: if isAdmin();
       allow create: if isAdmin() && isValidSupplierInvoice(request.resource.data);
       allow update: if isAdmin() && isValidSupplierInvoice(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    // Pro-Forma Inputs: admin-only financial model assumptions
+    match /inputs-00/{sectionId} {
+      allow read: if isAdmin();
+      allow create: if isAdmin() && isValidInputSection(request.resource.data);
+      allow update: if isAdmin() && isValidInputSection(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    // Supplier Quotes: admin-only landed cost comparison quotes
+    match /supplier-quotes-00/{quoteId} {
+      allow read: if isAdmin();
+      allow create: if isAdmin() && isValidSupplierQuote(request.resource.data);
+      allow update: if isAdmin() && isValidSupplierQuote(request.resource.data);
       allow delete: if isAdmin();
     }
 

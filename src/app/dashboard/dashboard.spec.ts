@@ -6,6 +6,7 @@ import { expectNoA11yViolations } from '../testing/axe.helper';
 import { DashboardComponent } from './dashboard';
 import { AdminAuthService } from './services/auth/admin-auth.service';
 import { BookkeepingService } from './services/bookkeeping/bookkeeping.service';
+import { ProFormasService } from './services/pro-formas/pro-formas.service';
 
 describe('DashboardComponent', () => {
   beforeEach(async () => {
@@ -23,6 +24,10 @@ describe('DashboardComponent', () => {
         {
           provide: BookkeepingService,
           useValue: { getMasterCashbookDocs: () => of([]) },
+        },
+        {
+          provide: ProFormasService,
+          useValue: { getInputs: () => of([]) },
         },
       ],
     }).compileComponents();
