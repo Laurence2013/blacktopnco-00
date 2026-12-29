@@ -1,7 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { expectNoA11yViolations } from '../../../../testing/axe.helper';
-import { LedgerService, MasterCashbookDoc } from '../../../services/finance/ledger/ledger.service';
+import { MasterCashbookDoc } from '../../../services/finance/interfaces/master-cashbook-doc.interface';
+import { LedgerService } from '../../../services/finance/ledger/ledger.service';
 import { LedgerComponent } from './ledger';
 
 const UNSORTED_MOCK_DOCS: readonly MasterCashbookDoc[] = [

@@ -79,6 +79,7 @@ You are an expert in TypeScript, Angular, and scalable web application developme
 - Local development uses the Firebase Emulator Suite (`npm run emulators` and `npm run ledger:emulators`) configured via `.env` (see `.env.example`) targeting project ID `blacktopnco-00-2cb95`.
 - Keep `firestore.rules` updated whenever adding new Firestore collections accessed by the Angular app.
 
-## Ignore archived files
+## Ignore archived & draft scaffolding files
 
-- Ignore all files inside docs/archive-00/ unless explicitly referenced—they contain superseded specs.
+- Ignore all files inside `docs/archive-00/` unless explicitly referenced—they contain superseded specs.
+- Do NOT execute prompt/spec files inside `docs/scaffoldings-00/` unless explicitly instructed by the user.
