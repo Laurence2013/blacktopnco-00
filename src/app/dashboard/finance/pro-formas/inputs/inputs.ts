@@ -21,8 +21,7 @@ export class InputsComponent {
 
   protected readonly inputSections = signal<readonly InputSectionDoc[]>([]);
   protected readonly sortedInputSections = computed(() => [...this.inputSections()].sort(
-      (a, b) => a.sectionOrder - b.sectionOrder || a.id.localeCompare(b.id))
-	);
+      (a, b) => a.sectionOrder - b.sectionOrder || a.id.localeCompare(b.id)));
   protected readonly sectionViews = computed<readonly InputSectionView[]>(() =>
     this.sortedInputSections().map((section) => ({
       id: section.id,
@@ -31,11 +30,9 @@ export class InputsComponent {
       rows: Object.values(section.variables),
     })),
   );
-
   public constructor() {
     this.getInputs();
   }
-
   public getInputs(): void {
     this.proFormasService
       .getInputs()
@@ -44,21 +41,12 @@ export class InputsComponent {
         this.inputSections.set(docs);
       });
   }
-
   protected formatBaselineValue(variable: InputVariable): string {
     const value = variable.baselineValue;
 
-    if (typeof value === 'boolean') {
-      return value ? 'YES' : 'NO';
-    }
-
-    if (typeof value === 'string') {
-      return value;
-    }
-
-    if (variable.unit.includes('%')) {
-      return `${(value * 100).toFixed(1)}%`;
-    }
+    if (typeof value === 'boolean') return value ? 'YES' : 'NO';
+    if (typeof value === 'string') return value;
+    if (variable.unit.includes('%')) return `${(value * 100).toFixed(1)}%`
 
     if (variable.unit.startsWith('£')) {
       return `£${value.toLocaleString('en-GB', {
@@ -66,7 +54,6 @@ export class InputsComponent {
         maximumFractionDigits: 2,
       })}`;
     }
-
     return String(value);
   }
 }
