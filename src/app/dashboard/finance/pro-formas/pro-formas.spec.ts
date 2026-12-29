@@ -14,12 +14,27 @@ describe('ProFormasComponent', () => {
     await fixture.whenStable();
   });
 
-  it('renders heading, tab placeholders, and the Google Sheets external link', () => {
+  it('renders Inputs tab by default, switches across all 3 tabs, and renders the Google Sheets link', async () => {
     const compiled = fixture.nativeElement as HTMLElement;
 
-    expect(compiled.querySelector('h1')?.textContent?.trim()).toBe('Pro formas');
-    expect(compiled.textContent).toContain('Inputs');
-    expect(compiled.textContent).toContain('Unit Economics');
+    expect(compiled.querySelector('app-inputs')).toBeTruthy();
+    expect(compiled.querySelector('app-supplier-quotes')).toBeNull();
+    expect(compiled.querySelector('app-unit-economics')).toBeNull();
+
+    const tabs = compiled.querySelectorAll<HTMLButtonElement>('button[role="tab"]');
+    expect(Array.from(tabs).map((tab) => tab.textContent?.trim())).toEqual([
+      'Inputs',
+      'Supplier Quotes',
+      'Unit Economics',
+    ]);
+
+    tabs[1].click();
+    await fixture.whenStable();
+    expect(compiled.querySelector('app-supplier-quotes')).toBeTruthy();
+
+    tabs[2].click();
+    await fixture.whenStable();
+    expect(compiled.querySelector('app-unit-economics')).toBeTruthy();
 
     const link = compiled.querySelector<HTMLAnchorElement>('a.sheet-link');
     expect(link?.textContent).toContain('Open in Google Sheets');
@@ -31,6 +46,10 @@ describe('ProFormasComponent', () => {
   });
 
   it('has no AXE accessibility violations', async () => {
-    await expectNoA11yViolations(fixture.nativeElement as HTMLElement);
+    await expectNoA11yViolations(fixture.nativeElement as HTMLElement, {
+      rules: {
+        'page-has-heading-one': { enabled: false },
+      },
+    });
   });
 });

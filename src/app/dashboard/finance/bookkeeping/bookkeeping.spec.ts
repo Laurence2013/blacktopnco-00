@@ -2,14 +2,14 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { expectNoA11yViolations } from '../../../testing/axe.helper';
 import { LedgerService } from '../../services/finance/ledger/ledger.service';
-import { GoogleSheetsComponent } from './googlesheets';
+import { BookkeepingComponent } from './bookkeeping';
 
-describe('GoogleSheetsComponent', () => {
-  let fixture: ComponentFixture<GoogleSheetsComponent>;
+describe('BookkeepingComponent', () => {
+  let fixture: ComponentFixture<BookkeepingComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [GoogleSheetsComponent],
+      imports: [BookkeepingComponent],
       providers: [
         {
           provide: LedgerService,
@@ -21,7 +21,7 @@ describe('GoogleSheetsComponent', () => {
       ],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(GoogleSheetsComponent);
+    fixture = TestBed.createComponent(BookkeepingComponent);
     await fixture.whenStable();
   });
 
@@ -41,6 +41,10 @@ describe('GoogleSheetsComponent', () => {
   });
 
   it('has no AXE accessibility violations', async () => {
-    await expectNoA11yViolations(fixture.nativeElement as HTMLElement);
+    await expectNoA11yViolations(fixture.nativeElement as HTMLElement, {
+      rules: {
+        'page-has-heading-one': { enabled: false },
+      },
+    });
   });
 });

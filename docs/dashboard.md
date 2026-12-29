@@ -16,7 +16,7 @@ Maintain an independent **Admin Dashboard** shell (`src/app/dashboard/`) separat
   - `path: 'dashboard'` (`canActivate: [adminAuthGuard]`) → `DashboardComponent`:
     - `path: ''` → redirect to `'overview'` (`pathMatch: 'full'`)
     - `path: 'overview'` → `OverviewComponent` (bare-bone placeholder)
-    - `path: 'finance'` → `FinanceComponent` (`googlesheets` [default, `GoogleSheetsComponent` hosting `LedgerComponent` and `SupplierInvoiceComponent`], `ledger` → redirect to `googlesheets`, `pro-formas`)
+    - `path: 'finance'` → `FinanceComponent` (`bookkeeping` [default, `BookkeepingComponent` hosting `LedgerComponent` and `SupplierInvoiceComponent`], `ledger` → redirect to `bookkeeping`, `pro-formas` [`ProFormasComponent` hosting `InputsComponent`, `SupplierQuotesComponent`, and `UnitEconomicsComponent`])
     - `path: 'operations'` → `OperationsComponent` (`suppliers` [default], `orders`, `customers`, `products` [with nested `california-scents`], `categories-attributes`)
     - `path: 'community'` → `CommunityComponent` (`review-ratings` [default], `comments`, `moderate-queue`, `users`)
     - `path: 'data-n-growth'` → `DataNGrowthComponent` (`comparison-matrices` [default], `promotions`, `content-guides`)
@@ -36,7 +36,7 @@ Maintain an independent **Admin Dashboard** shell (`src/app/dashboard/`) separat
 - **Section sub-navigation:** Parent domains with child views (`Finance`, `Operations`, `Community`, `Data & Growth`, `Subscriptions`) render a horizontal `.sub-nav` tab bar above their nested `<router-outlet />`.
 
 ## Sub-Domain Specifications
-- [Google Sheets / Ledger & Supplier Invoices](./dashboard/ledger.md) (`src/app/dashboard/finance/googlesheets/`)
+- [Bookkeeping / Ledger & Supplier Invoices](./dashboard/ledger.md) (`src/app/dashboard/finance/bookkeeping/`)
 - [Pro formas](./dashboard/pro-formas.md) (`src/app/dashboard/finance/pro-formas/`)
 - [Suppliers](./dashboard/suppliers.md) (`src/app/dashboard/operations/suppliers/`)
 - [Products](./dashboard/products.md) (`src/app/dashboard/operations/products/`)

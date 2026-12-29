@@ -70,19 +70,19 @@ export const routes: Routes = [
         children: [
           {
             path: '',
-            redirectTo: 'googlesheets',
+            redirectTo: 'bookkeeping',
             pathMatch: 'full',
           },
           {
-            path: 'googlesheets',
+            path: 'bookkeeping',
             loadComponent: () =>
-              import('./dashboard/finance/googlesheets/googlesheets').then(
-                (m) => m.GoogleSheetsComponent,
+              import('./dashboard/finance/bookkeeping/bookkeeping').then(
+                (m) => m.BookkeepingComponent,
               ),
           },
           {
             path: 'ledger',
-            redirectTo: 'googlesheets',
+            redirectTo: 'bookkeeping',
             pathMatch: 'full',
           },
           {

@@ -100,7 +100,7 @@ describe('LedgerComponent', () => {
     const fixture = await createFixture(UNSORTED_MOCK_DOCS);
     await expectNoA11yViolations(fixture.nativeElement as HTMLElement, {
       rules: {
-        // Rendered inside GoogleSheetsComponent which provides the page h1
+        // Rendered inside BookkeepingComponent / FinanceComponent which provides the page h1
         'page-has-heading-one': { enabled: false },
       },
     });
