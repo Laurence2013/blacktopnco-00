@@ -38,7 +38,7 @@ Verify: ng test --include=src/app/dashboard/services/pro-formas/pro-formas.servi
 		2-02: IF Error THEN catch error CODE 'catchError(...)', log error CODE 'console.error(...)', AND return CODE 'of([])'
 
 ID: draft-03
-Status: in-progress
+Status: completed
 Implement: src/app/dashboard/finance/pro-formas/inputs/inputs.ts
 Verify: [
 		ng test --include=src/app/dashboard/finance/pro-formas/inputs/inputs.spec.ts,
