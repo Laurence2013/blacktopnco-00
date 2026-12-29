@@ -5,7 +5,7 @@ import { routes } from '../app.routes';
 import { expectNoA11yViolations } from '../testing/axe.helper';
 import { DashboardComponent } from './dashboard';
 import { AdminAuthService } from './services/auth/admin-auth.service';
-import { LedgerService } from './services/finance/ledger/ledger.service';
+import { LedgerService } from './services/ledger/ledger.service';
 
 describe('DashboardComponent', () => {
   beforeEach(async () => {

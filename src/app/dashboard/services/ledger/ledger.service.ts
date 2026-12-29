@@ -2,8 +2,8 @@ import { isPlatformBrowser } from '@angular/common';
 import { inject, PLATFORM_ID, Service } from '@angular/core';
 import { collection, getDocs } from 'firebase/firestore';
 import { catchError, from, map, Observable, of } from 'rxjs';
-import { FirebaseService } from '../../../../services/firebase.service';
-import { MasterCashbookDoc, SupplierInvoiceDocs } from '../interfaces/bookkeeping.interface';
+import { FirebaseService } from '../../../services/firebase.service';
+import { MasterCashbookDoc, SupplierInvoiceDocs } from '../../interfaces/bookkeeping.interface';
 
 @Service()
 export class LedgerService {

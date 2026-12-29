@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { expectNoA11yViolations } from '../../../testing/axe.helper';
-import { LedgerService } from '../../services/finance/ledger/ledger.service';
+import { LedgerService } from '../../services/ledger/ledger.service';
 import { BookkeepingComponent } from './bookkeeping';
 
 describe('BookkeepingComponent', () => {

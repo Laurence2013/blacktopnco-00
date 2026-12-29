@@ -1,8 +1,8 @@
 import { CurrencyPipe } from '@angular/common';
 import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { SupplierInvoiceDocs } from '../../../services/finance/interfaces/bookkeeping.interface';
-import { LedgerService } from '../../../services/finance/ledger/ledger.service';
+import { SupplierInvoiceDocs } from '../../../interfaces/bookkeeping.interface';
+import { LedgerService } from '../../../services/ledger/ledger.service';
 
 @Component({
   selector: 'app-supplier-invoice',

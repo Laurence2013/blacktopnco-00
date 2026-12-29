@@ -9,7 +9,7 @@
 
 ## Ledger Component (`LedgerComponent`)
 - **Location:** `src/app/dashboard/finance/bookkeeping/ledger/`
-- **Service:** `LedgerService` (`src/app/dashboard/services/finance/ledger/ledger.service.ts`) — SSR-safe RxJS service querying Firestore collection `master-cashbook-00` via `FirebaseService`.
+- **Service:** `LedgerService` (`src/app/dashboard/services/ledger/ledger.service.ts`) — SSR-safe RxJS service querying Firestore collection `master-cashbook-00` via `FirebaseService`.
 - **UI State:** `ledgerDetails` signal populated via `getLedgerDetails()` (`takeUntilDestroyed`), with `sortedLedgerDetails = computed(...)` ordering rows chronologically by `date` (tie-breaking by `id`).
 - **Template:** Responsive horizontally scrollable `<table>` (`@for ... @empty`) showing `ID`, `Date`, `Counterparty`, `Description`, `Category`, `Type` (`in`/`out` badge), `Source`, `Net`, `VAT`, `Gross`, `Bank Bal`, `DLA Bal`, and `Receipt` link, plus the external **Open in Google Sheets** link (`target="_blank" rel="noopener noreferrer"`).
 
