@@ -20,11 +20,9 @@ export class InputsComponent {
   private readonly destroyRef = inject(DestroyRef);
 
   protected readonly inputSections = signal<readonly InputSectionDoc[]>([]);
-  protected readonly sortedInputSections = computed(() =>
-    [...this.inputSections()].sort(
-      (a, b) => a.sectionOrder - b.sectionOrder || a.id.localeCompare(b.id),
-    ),
-  );
+  protected readonly sortedInputSections = computed(() => [...this.inputSections()].sort(
+      (a, b) => a.sectionOrder - b.sectionOrder || a.id.localeCompare(b.id))
+	);
   protected readonly sectionViews = computed<readonly InputSectionView[]>(() =>
     this.sortedInputSections().map((section) => ({
       id: section.id,
