@@ -2,7 +2,7 @@ import { CurrencyPipe } from '@angular/common';
 import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { SupplierInvoiceDocs } from '../../../interfaces/bookkeeping.interface';
-import { LedgerService } from '../../../services/ledger/ledger.service';
+import { BookkeepingService } from '../../../services/bookkeeping/bookkeeping.service';
 
 @Component({
   selector: 'app-supplier-invoice',
@@ -11,7 +11,7 @@ import { LedgerService } from '../../../services/ledger/ledger.service';
   styleUrl: './supplier-invoice.css',
 })
 export class SupplierInvoiceComponent {
-  private readonly ledgerService = inject(LedgerService);
+  private readonly bookkeepingService = inject(BookkeepingService);
   private readonly destroyRef = inject(DestroyRef);
 
   protected readonly sheetUrl =
@@ -29,7 +29,7 @@ export class SupplierInvoiceComponent {
   }
 
   public getSupplierInvoices(): void {
-    this.ledgerService
+    this.bookkeepingService
       .getSupplierInvoiceDocs()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((docs) => {

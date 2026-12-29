@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { expectNoA11yViolations } from '../../../../testing/axe.helper';
 import { SupplierInvoiceDocs } from '../../../interfaces/bookkeeping.interface';
-import { LedgerService } from '../../../services/ledger/ledger.service';
+import { BookkeepingService } from '../../../services/bookkeeping/bookkeeping.service';
 import { SupplierInvoiceComponent } from './supplier-invoice';
 
 const UNSORTED_MOCK_INVOICES: readonly SupplierInvoiceDocs[] = [
@@ -44,7 +44,7 @@ describe('SupplierInvoiceComponent', () => {
       imports: [SupplierInvoiceComponent],
       providers: [
         {
-          provide: LedgerService,
+          provide: BookkeepingService,
           useValue: { getSupplierInvoiceDocs: () => of([...docs]) },
         },
       ],

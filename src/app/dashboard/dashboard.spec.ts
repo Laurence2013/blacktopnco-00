@@ -5,7 +5,7 @@ import { routes } from '../app.routes';
 import { expectNoA11yViolations } from '../testing/axe.helper';
 import { DashboardComponent } from './dashboard';
 import { AdminAuthService } from './services/auth/admin-auth.service';
-import { LedgerService } from './services/ledger/ledger.service';
+import { BookkeepingService } from './services/bookkeeping/bookkeeping.service';
 
 describe('DashboardComponent', () => {
   beforeEach(async () => {
@@ -21,7 +21,7 @@ describe('DashboardComponent', () => {
           },
         },
         {
-          provide: LedgerService,
+          provide: BookkeepingService,
           useValue: { getMasterCashbookDocs: () => of([]) },
         },
       ],

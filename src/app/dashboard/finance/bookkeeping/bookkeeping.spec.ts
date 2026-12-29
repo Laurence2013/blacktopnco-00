@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { expectNoA11yViolations } from '../../../testing/axe.helper';
-import { LedgerService } from '../../services/ledger/ledger.service';
+import { BookkeepingService } from '../../services/bookkeeping/bookkeeping.service';
 import { BookkeepingComponent } from './bookkeeping';
 
 describe('BookkeepingComponent', () => {
@@ -12,7 +12,7 @@ describe('BookkeepingComponent', () => {
       imports: [BookkeepingComponent],
       providers: [
         {
-          provide: LedgerService,
+          provide: BookkeepingService,
           useValue: {
             getMasterCashbookDocs: () => of([]),
             getSupplierInvoiceDocs: () => of([]),

@@ -1,14 +1,14 @@
 import { PLATFORM_ID } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { firstValueFrom } from 'rxjs';
-import { LedgerService } from './ledger.service';
+import { BookkeepingService } from './bookkeeping.service';
 
-describe('LedgerService', () => {
-  let service: LedgerService;
+describe('BookkeepingService', () => {
+  let service: BookkeepingService;
 
   beforeEach(() => {
     TestBed.configureTestingModule({});
-    service = TestBed.inject(LedgerService);
+    service = TestBed.inject(BookkeepingService);
   });
 
   it('should be created', () => {
@@ -20,7 +20,7 @@ describe('LedgerService', () => {
     TestBed.configureTestingModule({
       providers: [{ provide: PLATFORM_ID, useValue: 'server' }],
     });
-    const serverService = TestBed.inject(LedgerService);
+    const serverService = TestBed.inject(BookkeepingService);
 
     expect(await firstValueFrom(serverService.getSupplierInvoiceDocs())).toEqual([]);
   });

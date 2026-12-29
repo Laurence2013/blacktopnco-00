@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { expectNoA11yViolations } from '../../../../testing/axe.helper';
 import { MasterCashbookDoc } from '../../../interfaces/bookkeeping.interface';
-import { LedgerService } from '../../../services/ledger/ledger.service';
+import { BookkeepingService } from '../../../services/bookkeeping/bookkeeping.service';
 import { LedgerComponent } from './ledger';
 
 const UNSORTED_MOCK_DOCS: readonly MasterCashbookDoc[] = [
@@ -46,7 +46,7 @@ describe('LedgerComponent', () => {
       imports: [LedgerComponent],
       providers: [
         {
-          provide: LedgerService,
+          provide: BookkeepingService,
           useValue: { getMasterCashbookDocs: () => of([...docs]) },
         },
       ],

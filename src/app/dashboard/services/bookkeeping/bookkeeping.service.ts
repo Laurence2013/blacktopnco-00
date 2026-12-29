@@ -6,7 +6,7 @@ import { FirebaseService } from '../../../services/firebase.service';
 import { MasterCashbookDoc, SupplierInvoiceDocs } from '../../interfaces/bookkeeping.interface';
 
 @Service()
-export class LedgerService {
+export class BookkeepingService {
   private readonly firebase = inject(FirebaseService);
   private readonly platformId = inject(PLATFORM_ID);
 
@@ -32,7 +32,7 @@ export class LedgerService {
 				),
 			),
 			catchError((error: unknown) => {
-				console.error(`[LedgerService] Failed to fetch ${collectionName}:`, error);
+				console.error(`[BookkeepingService] Failed to fetch ${collectionName}:`, error);
 				return of([]);
 			}),
 		);
