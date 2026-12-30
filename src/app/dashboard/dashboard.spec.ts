@@ -141,6 +141,15 @@ describe('DashboardComponent', () => {
     expect(router.url).toBe('/dashboard/settings');
   });
 
+  it('renders the admin footer', async () => {
+    const fixture = TestBed.createComponent(DashboardComponent);
+    await fixture.whenStable();
+
+    const compiled = fixture.nativeElement as HTMLElement;
+    const footer = compiled.querySelector('footer.admin-footer');
+    expect(footer?.textContent?.trim()).toBe('© 2027 BlackTop & Co.');
+  });
+
   it('has no AXE accessibility violations', async () => {
     const fixture = TestBed.createComponent(DashboardComponent);
     await fixture.whenStable();

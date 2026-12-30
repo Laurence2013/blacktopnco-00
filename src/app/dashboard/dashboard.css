@@ -168,6 +168,24 @@
   padding: clamp(1.5rem, 3vw, 2.5rem) 0 clamp(1.5rem, 3vw, 2.5rem) clamp(1.5rem, 3vw, 2.5rem);
 }
 
+.admin-footer {
+  background-color: #0f1217;
+  border-top: 1px solid rgba(255, 255, 255, 0.09);
+  padding: 0.875rem clamp(1.25rem, 4vw, 2.5rem);
+}
+
+.admin-footer-inner {
+  max-width: var(--shell-max-width, calc(72rem + 250px));
+  margin: 0 auto;
+}
+
+.admin-footer-text {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: #94a3b8;
+  text-align: center;
+}
+
 @media (max-width: 640px) {
   .dashboard-shell {
     grid-template-columns: 1fr;
