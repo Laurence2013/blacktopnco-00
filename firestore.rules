@@ -137,6 +137,14 @@ rules_version = '2';
 //   - ledgerSheetUrl: string (required, valid http/https URL <= 500 chars)
 //   - proFormasSheetUrl: string (required, valid http/https URL <= 500 chars)
 //
+// Collection: newsletter-subscribers-00
+// Document ID: {subscriberId} (auto-generated)
+// Fields:
+//   - email: string (required, valid email, 3..254 chars)
+//   - sourceRoute: string (required, enum: 'shop' | 'guides' | 'subscriptions' | 'cart' | 'account' | 'compare')
+//   - marketingConsent: bool (required, must be true)
+//   - subscribedAt: string (required, immutable, ISO-8601 date string <= 40 chars)
+//
 // ===============================================================
 
 service cloud.firestore {
@@ -432,6 +440,16 @@ service cloud.firestore {
         isValidUrl(data.proFormasSheetUrl);
     }
 
+    function isValidNewsletterSubscriber(data) {
+      return hasOnlyAllowedFields(['email', 'sourceRoute', 'marketingConsent', 'subscribedAt']) &&
+        hasRequiredFields(['email', 'sourceRoute', 'marketingConsent', 'subscribedAt']) &&
+        isValidEmail(data.email) &&
+        data.sourceRoute in ['shop', 'guides', 'subscriptions', 'cart', 'account', 'compare'] &&
+        data.marketingConsent is bool &&
+        data.marketingConsent == true &&
+        isValidDateString(data.subscribedAt);
+    }
+
     // ===============================================================
     // Collection Rules
     // ===============================================================
@@ -535,6 +553,16 @@ service cloud.firestore {
       allow read: if isAdmin();
       allow create: if isAdmin() && isValidFinanceLinks(request.resource.data);
       allow update: if isAdmin() && isValidFinanceLinks(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    // Newsletter Subscribers: public write-only signup; PII read/manage strictly admin-only
+    match /newsletter-subscribers-00/{subscriberId} {
+      allow read: if isAdmin();
+      allow create: if isValidNewsletterSubscriber(request.resource.data);
+      allow update: if isAdmin() &&
+        isValidNewsletterSubscriber(request.resource.data) &&
+        areImmutableFieldsUnchanged(['subscribedAt']);
       allow delete: if isAdmin();
     }
 

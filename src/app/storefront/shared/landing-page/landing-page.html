@@ -1,0 +1,103 @@
+<main class="landing-page" [attr.aria-labelledby]="sourceRoute() + '-page-heading'">
+  <section class="landing-card">
+    <header class="card-header">
+      <div class="title-block">
+        <span class="status-badge">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span>Coming Soon</span>
+        </span>
+        <h1 [id]="sourceRoute() + '-page-heading'" class="page-title">{{ pageTitle() }}</h1>
+      </div>
+    </header>
+
+    <div class="intro-section">
+      <h2 class="section-heading">{{ sectionHeading() }}</h2>
+      <p class="description">{{ description() }}</p>
+    </div>
+
+    <section class="newsletter-section" [attr.aria-labelledby]="sourceRoute() + '-newsletter-heading'">
+      <h2 [id]="sourceRoute() + '-newsletter-heading'" class="sub-heading">
+        Sign Up for Launch Updates
+      </h2>
+      <p class="sub-text">
+        Join the BlackTop &amp; Co mailing list to hear first when this section goes live.
+      </p>
+
+      <form class="newsletter-form" (submit)="onSubmit($event)" novalidate>
+        <div class="form-row">
+          <label class="field-label" [attr.for]="sourceRoute() + '-newsletter-email'">
+            Email address
+          </label>
+          <input
+            [id]="sourceRoute() + '-newsletter-email'"
+            type="email"
+            class="field-input"
+            autocomplete="email"
+            placeholder="you@example.com"
+            [formField]="newsletterForm.email"
+            [attr.aria-invalid]="newsletterForm.email().touched() && newsletterForm.email().invalid()"
+          />
+        </div>
+
+        <label class="consent-row" [attr.for]="sourceRoute() + '-newsletter-consent'">
+          <input
+            [id]="sourceRoute() + '-newsletter-consent'"
+            type="checkbox"
+            class="consent-checkbox"
+            [formField]="newsletterForm.marketingConsent"
+          />
+          <span class="consent-text">
+            I agree to receive launch updates and product news from BlackTop &amp; Co.
+          </span>
+        </label>
+
+        @if (errorMessage(); as error) {
+          <p class="feedback feedback-error" role="alert">{{ error }}</p>
+        }
+
+        @if (submitted()) {
+          <p class="feedback feedback-success" role="status">
+            Thanks for signing up! We will let you know as soon as this section launches.
+          </p>
+        }
+
+        <button type="submit" class="submit-btn" [disabled]="submitting()">
+          {{ submitting() ? 'Signing up...' : 'Notify Me' }}
+        </button>
+      </form>
+    </section>
+
+    <section class="social-section" [attr.aria-labelledby]="sourceRoute() + '-social-heading'">
+      <h2 [id]="sourceRoute() + '-social-heading'" class="sub-heading">Follow Us</h2>
+      <ul class="social-list">
+        @for (social of socialLinks; track social.label) {
+          <li>
+            @if (social.url) {
+              <a
+                class="social-link"
+                [href]="social.url"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <span>{{ social.label }}</span>
+                <span class="sr-only"> (opens in a new tab)</span>
+              </a>
+            } @else {
+              <span class="social-badge">
+                {{ social.label }} <span class="badge-note">(Coming soon)</span>
+              </span>
+            }
+          </li>
+        }
+      </ul>
+    </section>
+
+    <div class="quick-links">
+      <a class="primary-link" routerLink="/compare">Explore Comparison Matrix</a>
+      <a class="secondary-link" [href]="ebayUrl" target="_blank" rel="noopener noreferrer">
+        <span>Shop on eBay</span>
+        <span class="sr-only"> (opens in a new tab)</span>
+      </a>
+    </div>
+  </section>
+</main>

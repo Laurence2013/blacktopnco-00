@@ -1,7 +1,9 @@
 import { Component } from '@angular/core';
+import { StorefrontLandingPageComponent } from '../shared/landing-page/landing-page';
 
 @Component({
   selector: 'app-cart',
+  imports: [StorefrontLandingPageComponent],
   templateUrl: './cart.html',
   styleUrl: './cart.css',
 })

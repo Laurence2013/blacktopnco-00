@@ -1,5 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { of } from 'rxjs';
 import { expectNoA11yViolations } from '../../testing/axe.helper';
+import { NewsletterService } from '../services/newsletter/newsletter.service';
 import { CartComponent } from './cart';
 
 describe('CartComponent', () => {
@@ -8,17 +11,23 @@ describe('CartComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [CartComponent],
+      providers: [
+        provideRouter([]),
+        { provide: NewsletterService, useValue: { subscribe: () => of(undefined) } },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(CartComponent);
     await fixture.whenStable();
   });
 
-  it('renders heading and bare-bone placeholder section', () => {
+  it('renders Cart heading, newsletter signup, and social links via shared landing page', () => {
     const compiled = fixture.nativeElement as HTMLElement;
 
     expect(compiled.querySelector('h1')?.textContent?.trim()).toBe('Cart');
-    expect(compiled.querySelector('.placeholder-card')).toBeTruthy();
+    expect(compiled.querySelector('app-storefront-landing-page')).toBeTruthy();
+    expect(compiled.querySelector('form.newsletter-form')).toBeTruthy();
+    expect(compiled.querySelector('.social-list')).toBeTruthy();
   });
 
   it('has no AXE accessibility violations', async () => {

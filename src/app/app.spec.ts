@@ -1,9 +1,11 @@
 import { TestBed } from '@angular/core/testing';
+import { Meta } from '@angular/platform-browser';
 import { provideRouter, Router } from '@angular/router';
 import { BehaviorSubject, of } from 'rxjs';
 import { App } from './app';
 import { routes } from './app.routes';
 import { AdminAuthService } from './dashboard/services/auth/admin-auth.service';
+import { NewsletterService } from './storefront/services/newsletter/newsletter.service';
 import { expectNoA11yViolations } from './testing/axe.helper';
 
 describe('App', () => {
@@ -24,6 +26,10 @@ describe('App', () => {
             signOut: () => of(undefined),
           },
         },
+        {
+          provide: NewsletterService,
+          useValue: { subscribe: () => of(undefined) },
+        },
       ],
     }).compileComponents();
   });
@@ -34,39 +40,19 @@ describe('App', () => {
     expect(app).toBeTruthy();
   });
 
-  it('should render the under construction landing page and eBay link at root route', async () => {
+  it('should redirect root route to /compare inside the storefront shell', async () => {
     const fixture = TestBed.createComponent(App);
     const router = TestBed.inject(Router);
     await router.navigateByUrl('/');
     await fixture.whenStable();
     const compiled = fixture.nativeElement as HTMLElement;
 
+    expect(router.url).toBe('/compare');
     expect(compiled.querySelector('app-storefront')).toBeTruthy();
     expect(compiled.querySelector('app-header')).toBeTruthy();
     expect(compiled.querySelector('app-header h1')?.textContent?.trim()).toBe('BlackTop & Co');
-    expect(compiled.querySelector('app-landing h1')?.textContent).toContain(
-      'We are under construction',
-    );
-    expect(compiled.querySelector('.description')?.textContent).toContain(
-      'Please go to our eBay page to see our products',
-    );
-
-    const link = compiled.querySelector<HTMLAnchorElement>('a.cta-link');
-    expect(link?.getAttribute('href')).toBe('https://www.ebay.co.uk/usr/blacktopnco');
-    expect(link?.getAttribute('target')).toBe('_blank');
-    expect(link?.getAttribute('rel')).toBe('noopener noreferrer');
-
-    const card = compiled.querySelector('section.card');
-    expect(card?.textContent).toContain('SHOP NOW');
-    expect(card?.textContent).toContain(
-      'While our full web storefront is in development, browse and order our current range directly through our official eBay Business store:',
-    );
-    const shopLink = card?.querySelector<HTMLAnchorElement>('a.inline-link');
-    expect(shopLink?.getAttribute('href')).toBe('https://www.ebay.co.uk/usr/blacktopnco');
-    expect(shopLink?.getAttribute('target')).toBe('_blank');
-    expect(shopLink?.getAttribute('rel')).toBe('noopener noreferrer');
-    expect(shopLink?.textContent).toContain('https://www.ebay.co.uk/usr/blacktopnco');
-
+    expect(compiled.querySelector('app-compare')).toBeTruthy();
+    expect(compiled.querySelector('app-compare h1')?.textContent?.trim()).toBe('Compare');
     expect(compiled.querySelector('app-footer')).toBeTruthy();
   });
 
@@ -111,5 +97,52 @@ describe('App', () => {
     await fixture.whenStable();
 
     await expectNoA11yViolations(fixture.nativeElement as HTMLElement);
+  });
+
+  it('sets noindex, nofollow robots meta tag on non-indexable routes and removes it on /compare', async () => {
+    const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+    const meta = TestBed.inject(Meta);
+
+    for (const path of ['/dashboard/login', '/shop', '/guides', '/subscriptions', '/cart', '/account']) {
+      await router.navigateByUrl(path);
+      await fixture.whenStable();
+      expect(meta.getTag("name='robots'")?.content).toBe('noindex, nofollow');
+    }
+
+    isAdminSubject.next(true);
+    await router.navigateByUrl('/dashboard/overview');
+    await fixture.whenStable();
+    expect(meta.getTag("name='robots'")?.content).toBe('noindex, nofollow');
+
+    await router.navigateByUrl('/compare');
+    await fixture.whenStable();
+    expect(meta.getTag("name='robots'")).toBeNull();
+  });
+
+  it('redirects already-authenticated admins away from /dashboard/login to /dashboard/overview', async () => {
+    isAdminSubject.next(true);
+
+    const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/dashboard/login');
+    await fixture.whenStable();
+
+    expect(router.url).toBe('/dashboard/overview');
+  });
+
+  it('redirects active dashboard sessions back to /dashboard/login when admin auth is lost', async () => {
+    isAdminSubject.next(true);
+
+    const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/dashboard/overview');
+    await fixture.whenStable();
+    expect(router.url).toBe('/dashboard/overview');
+
+    isAdminSubject.next(false);
+    await fixture.whenStable();
+
+    expect(router.url).toBe('/dashboard/login');
   });
 });

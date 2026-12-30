@@ -19,10 +19,10 @@ export const serverRoutes: ServerRoute[] = [
     renderMode: RenderMode.Client,
   },
 
-  // Static landing page is prerendered at build time
+  // Root route redirects dynamically to /compare on the server (SSR)
   {
     path: '',
-    renderMode: RenderMode.Prerender,
+    renderMode: RenderMode.Server,
   },
 
   // Public GEO/AEO storefront routes render dynamically on the server (SSR)

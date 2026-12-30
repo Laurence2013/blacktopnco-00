@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
-import { of } from 'rxjs';
+import { BehaviorSubject, of } from 'rxjs';
 import { routes } from '../app.routes';
 import { expectNoA11yViolations } from '../testing/axe.helper';
 import { DashboardComponent } from './dashboard';
@@ -10,7 +10,11 @@ import { ProFormasService } from './services/pro-formas/pro-formas.service';
 import { FinanceLinksService } from './services/settings/finance-links.service';
 
 describe('DashboardComponent', () => {
+  let isAdminSubject: BehaviorSubject<boolean>;
+
   beforeEach(async () => {
+    isAdminSubject = new BehaviorSubject<boolean>(true);
+
     await TestBed.configureTestingModule({
       imports: [DashboardComponent],
       providers: [
@@ -18,7 +22,7 @@ describe('DashboardComponent', () => {
         {
           provide: AdminAuthService,
           useValue: {
-            isAdmin$: of(true),
+            isAdmin$: isAdminSubject.asObservable(),
             signOut: () => of(undefined),
           },
         },
@@ -153,6 +157,20 @@ describe('DashboardComponent', () => {
     const compiled = fixture.nativeElement as HTMLElement;
     const footer = compiled.querySelector('footer.admin-footer');
     expect(footer?.textContent?.trim()).toBe('© 2027 BlackTop & Co.');
+  });
+
+  it('redirects to /dashboard/login when isAdmin$ emits false mid-session', async () => {
+    const router = TestBed.inject(Router);
+    const navSpy = vi.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
+    const fixture = TestBed.createComponent(DashboardComponent);
+    await fixture.whenStable();
+
+    expect(navSpy).not.toHaveBeenCalled();
+
+    isAdminSubject.next(false);
+    await fixture.whenStable();
+
+    expect(navSpy).toHaveBeenCalledWith('/dashboard/login');
   });
 
   it('has no AXE accessibility violations', async () => {

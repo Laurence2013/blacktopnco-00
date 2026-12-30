@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { adminAuthGuard } from './dashboard/guards/admin-auth.guard';
+import { adminGuestGuard } from './dashboard/guards/admin-guest.guard';
 
 export const routes: Routes = [
   {
@@ -9,11 +10,12 @@ export const routes: Routes = [
     children: [
       {
         path: '',
-        loadComponent: () =>
-          import('./storefront/landing/landing').then((m) => m.LandingComponent),
+        redirectTo: 'compare',
+        pathMatch: 'full',
       },
       {
         path: 'shop',
+        data: { robots: 'noindex, nofollow' },
         loadComponent: () => import('./storefront/shop/shop').then((m) => m.ShopComponent),
       },
       {
@@ -23,11 +25,13 @@ export const routes: Routes = [
       },
       {
         path: 'guides',
+        data: { robots: 'noindex, nofollow' },
         loadComponent: () =>
           import('./storefront/guides/guides').then((m) => m.GuidesComponent),
       },
       {
         path: 'subscriptions',
+        data: { robots: 'noindex, nofollow' },
         loadComponent: () =>
           import('./storefront/subscriptions/subscriptions').then(
             (m) => m.StorefrontSubscriptionsComponent,
@@ -35,10 +39,12 @@ export const routes: Routes = [
       },
       {
         path: 'cart',
+        data: { robots: 'noindex, nofollow' },
         loadComponent: () => import('./storefront/cart/cart').then((m) => m.CartComponent),
       },
       {
         path: 'account',
+        data: { robots: 'noindex, nofollow' },
         loadComponent: () =>
           import('./storefront/account/account').then((m) => m.AccountComponent),
       },
@@ -46,12 +52,15 @@ export const routes: Routes = [
   },
   {
     path: 'dashboard/login',
+    canActivate: [adminGuestGuard],
+    data: { robots: 'noindex, nofollow' },
     loadComponent: () =>
       import('./dashboard/login/login').then((m) => m.AdminLoginComponent),
   },
   {
     path: 'dashboard',
     canActivate: [adminAuthGuard],
+    data: { robots: 'noindex, nofollow' },
     loadComponent: () => import('./dashboard/dashboard').then((m) => m.DashboardComponent),
     children: [
       {

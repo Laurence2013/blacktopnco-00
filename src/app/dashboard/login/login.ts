@@ -10,27 +10,66 @@ interface AdminLoginModel {
   password: string;
 }
 
-function getSafeReturnUrl(candidate: string | null): string {
-  if (candidate && candidate.startsWith('/dashboard') && !candidate.startsWith('/dashboard/login')) {
-    return candidate;
+export function getSafeReturnUrl(candidate: string | null): string {
+  if (candidate === null) {
+    return '/dashboard/overview';
   }
+
+  const trimmed = candidate.trim();
+  const isDashboardPath = trimmed === '/dashboard' || trimmed.startsWith('/dashboard/');
+  const isLoginPath =
+    trimmed === '/dashboard/login' ||
+    trimmed.startsWith('/dashboard/login/') ||
+    trimmed.startsWith('/dashboard/login?');
+  const hasUnsafeSequence = trimmed.includes('//') || trimmed.includes('\\');
+
+  if (isDashboardPath && !isLoginPath && !hasUnsafeSequence) {
+    return trimmed;
+  }
+
   return '/dashboard/overview';
 }
 
-function mapAuthError(error: unknown): string {
-  if (error instanceof Error) {
-    if (error.message.includes('admin access')) {
-      return error.message;
-    }
-    if (
-      error.message.includes('auth/invalid-credential') ||
-      error.message.includes('auth/wrong-password') ||
-      error.message.includes('auth/user-not-found')
-    ) {
-      return 'Invalid email or password.';
+function extractFirebaseErrorCode(error: unknown): string | null {
+  if (typeof error === 'object' && error !== null && 'code' in error) {
+    const code = (error as { code?: unknown }).code;
+    if (typeof code === 'string') {
+      return code;
     }
   }
-  return 'Sign-in failed. Check your credentials and ensure the Auth Emulator is running.';
+
+  if (error instanceof Error) {
+    const match = /\((auth\/[a-z0-9-]+)\)/.exec(error.message);
+    if (match) {
+      return match[1];
+    }
+  }
+
+  return null;
+}
+
+export function mapAuthError(error: unknown): string {
+  const code = extractFirebaseErrorCode(error);
+
+  switch (code) {
+    case 'auth/invalid-credential':
+    case 'auth/wrong-password':
+    case 'auth/user-not-found':
+    case 'auth/invalid-email':
+      return 'Invalid email or password.';
+    case 'auth/too-many-requests':
+      return 'Too many sign-in attempts. Please wait a few minutes and try again.';
+    case 'auth/network-request-failed':
+      return 'Network error while signing in. Please check your connection and try again.';
+    case 'auth/user-disabled':
+      return 'This account has been disabled.';
+  }
+
+  if (error instanceof Error && error.message.includes('admin access')) {
+    return 'This account does not have admin access.';
+  }
+
+  return 'Sign-in failed. Please try again.';
 }
 
 @Component({
