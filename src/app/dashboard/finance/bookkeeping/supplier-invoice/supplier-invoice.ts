@@ -21,18 +21,15 @@ export class SupplierInvoiceComponent {
     this.financeLinksService.getFinanceLinks().pipe(map((links) => links?.ledgerSheetUrl ?? null)),
     { initialValue: null },
   );
-
   protected readonly supplierInvoices = signal<readonly SupplierInvoiceDocs[]>([]);
   protected readonly sortedSupplierInvoices = computed(() =>
     [...this.supplierInvoices()].sort(
       (a, b) => a.invoiceDate.localeCompare(b.invoiceDate) || a.id.localeCompare(b.id),
     ),
   );
-
   public constructor() {
     this.getSupplierInvoices();
   }
-
   public getSupplierInvoices(): void {
     this.bookkeepingService
       .getSupplierInvoiceDocs()
