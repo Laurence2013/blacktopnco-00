@@ -62,3 +62,24 @@ Verify: ng test --include=src/app/dashboard/services/pro-formas/pro-formas.servi
 3. WHEN getSupplierQuotes() is called in a browser, THE service SHALL read all documents from Firestore collection 
 	'supplier-quotes-00' and map each document to SupplierQuoteDoc (including id: doc.id).
 4. IF Firestore throws an error, THEN getSupplierQuotes() SHALL log the error with console.error(...) and return of([]).
+
+ID: draft-05
+Status: completed
+Implement: src/app/dashboard/finance/pro-formas/supplier-quotes/supplier-quotes.ts
+Verify: [
+	ng test --include=src/app/dashboard/finance/pro-formas/supplier-quotes/supplier-quotes.spec.ts,
+	ng test --include=src/app/dashboard/finance/pro-formas/pro-formas.spec.ts
+]
+Contract:
+- Depends on: ProFormasService.getSupplierQuotes(): Observable<SupplierQuoteDoc[]> 
+- State: protected readonly supplierQuotes: Signal<readonly SupplierQuoteDoc[]> (initial value: [])
+- Scope: Load raw supplier-quotes-00 records only (VAT & landed-cost calculations deferred to a later draft).
+
+Requirements (EARS):
+1. THE SupplierQuotesComponent SHALL initialize supplierQuotes to an empty array ([]). 
+2. WHEN SupplierQuotesComponent is initialized, THE component SHALL invoke public getSupplierQuotes(): void to fetch quotes from
+ProFormasService.getSupplierQuotes().
+3. WHEN ProFormasService.getSupplierQuotes() emits documents, THE component SHALL update supplierQuotes with the emitted SupplierQuoteDoc[] array.
+4. IF ProFormasService.getSupplierQuotes() emits an empty array, THEN supplierQuotes SHALL remain []. 
+5. WHEN SupplierQuotesComponent is destroyed, THE component SHALL automatically unsubscribe from ProFormasService.getSupplierQuotes().
+

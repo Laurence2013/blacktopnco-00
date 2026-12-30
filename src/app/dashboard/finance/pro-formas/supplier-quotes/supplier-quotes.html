@@ -1,14 +1,52 @@
 <section class="feature-view" aria-labelledby="supplier-quotes-heading">
   <header class="feature-header">
     <h2 id="supplier-quotes-heading" class="feature-title">Supplier Quotes</h2>
+    <span class="doc-count">{{ supplierQuotes().length }} quotes</span>
   </header>
 
   <div class="tab-placeholders">
-    <section class="placeholder-card" aria-labelledby="supplier-quotes-placeholder-heading">
-      <h3 id="supplier-quotes-placeholder-heading" class="placeholder-title">supplier-quotes-00</h3>
-      <p class="placeholder-text">
-        Placeholder section ready for future supplier-quotes-00 landed cost comparison.
-      </p>
+    <section class="ledger-section" aria-labelledby="supplier-quotes-table-heading">
+      <div class="section-header">
+        <h3 id="supplier-quotes-table-heading" class="placeholder-title">supplier-quotes-00</h3>
+        <span class="doc-count">{{ supplierQuotes().length }} records</span>
+      </div>
+
+      @if (supplierQuotes().length > 0) {
+        <div
+          class="ledger-table-wrap"
+          tabindex="0"
+          role="region"
+          aria-label="Supplier quotes table"
+        >
+          <table class="ledger-table">
+            <caption class="sr-only">
+              Supplier quote comparison raw inputs
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Supplier</th>
+                <th scope="col" class="num-col">Unit Price (ex. VAT)</th>
+                <th scope="col" class="num-col">Units Ordered</th>
+                <th scope="col" class="num-col">Carriage / Pallet Fee</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (quote of supplierQuotes(); track quote.id) {
+                <tr class="ledger-row">
+                  <td class="param-cell">{{ quote.supplier }}</td>
+                  <td class="num-col mono-cell gross-cell">
+                    {{ formatGbp(quote.unitPriceExVatGbp) }}
+                  </td>
+                  <td class="num-col mono-cell">{{ formatUnits(quote.unitsOrdered) }}</td>
+                  <td class="num-col mono-cell">{{ formatGbp(quote.carriagePalletFeeGbp) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <p class="ledger-empty">No supplier-quotes-00 documents loaded yet.</p>
+      }
     </section>
   </div>
 </section>

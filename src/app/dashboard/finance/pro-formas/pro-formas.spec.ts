@@ -13,7 +13,10 @@ describe('ProFormasComponent', () => {
       providers: [
         {
           provide: ProFormasService,
-          useValue: { getInputs: () => of([]) },
+          useValue: {
+            getInputs: () => of([]),
+            getSupplierQuotes: () => of([]),
+          },
         },
       ],
     }).compileComponents();
