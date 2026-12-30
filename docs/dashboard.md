@@ -4,7 +4,7 @@
 Maintain an independent **Admin Dashboard** shell (`src/app/dashboard/`) separate from the public Client Storefront (`src/app/storefront/`), protected by Firebase Admin Auth and hosting seven top-level lazy-loaded admin domains: `Overview`, `Finance`, `Operations`, `Community`, `Data & Growth`, `Subscriptions`, and `Settings`.
 
 ## Architecture & Component Boundaries
-- **Independent Admin Shell:** Root `App` renders `<router-outlet />` only. `DashboardComponent` owns its own compact top admin bar (`BlackTop & Co · Admin`, **Sign Out** button, and `View Storefront` link to `/`), left navigation rail, and `<main><router-outlet /></main>` — with **no** public storefront header or footer.
+- **Independent Admin Shell:** Root `App` renders `<router-outlet />` only. `DashboardComponent` owns its own compact top admin bar (`BlackTop & Co · Admin`, **Sign Out** button, and `View Storefront` link to `/`), left navigation rail, `<main><router-outlet /></main>`, and a compact centered admin footer (`© 2027 BlackTop & Co.`) — with **no** public storefront header or footer.
 - **Admin Authentication & Route Guard:**
   - `AdminAuthService` (`src/app/dashboard/services/auth/admin-auth.service.ts`) checks `FirebaseService.authUser$` and verifies the `admin: true` custom token claim (`isAdmin$`).
   - `adminAuthGuard` (`src/app/dashboard/guards/admin-auth.guard.ts`, `CanActivateFn`) guards `/dashboard` and all nested child routes, redirecting unauthenticated or non-admin users to `/dashboard/login` (`AdminLoginComponent`, Signal Form) while preserving `returnUrl` for nested routes.

@@ -76,10 +76,10 @@ You are an expert in TypeScript, Angular, and scalable web application developme
 
 - Use `FirebaseService` (`src/app/services/firebase.service.ts`, modular `firebase` Web SDK) inside `src/app/`; keep `firebase-admin` strictly in Node scripts (`scripts/`) or server-only code—never import it in browser components or client services.
 - Admin Dashboard routes (`/dashboard`, `/dashboard/**`) are protected by `adminAuthGuard` (`src/app/dashboard/guards/admin-auth.guard.ts`) and `AdminAuthService` (`src/app/dashboard/services/auth/admin-auth.service.ts`), redirecting unauthenticated or non-admin users (`claims['admin'] !== true`) to `/dashboard/login` (`AdminLoginComponent`).
-- Local development uses the Firebase Emulator Suite (`npm run emulators` and `npm run ledger:emulators`) configured via `.env` (see `.env.example`) targeting project ID `blacktopnco-00-2cb95`.
+- Local development uses the Firebase Emulator Suite (`npm run emulators`) and seed scripts (`npm run ledger:emulators`, `npm run proformas:emulators`, `npm run unit-economics:emulators`, sharing `scripts/firebase-emulator.ts`) configured via `.env` (see `.env.example`) targeting project ID `blacktopnco-00-2cb95`.
 - Keep `firestore.rules` updated whenever adding new Firestore collections accessed by the Angular app.
 
-## Ignore archived & draft scaffolding files
+## Ignore archived & spec contract files
 
 - Ignore all files inside `docs/archive-00/` unless explicitly referenced—they contain superseded specs.
-- Do NOT execute prompt/spec files inside `docs/scaffoldings-00/` unless explicitly instructed by the user.
+- Do NOT execute EARS specification contract or pseudocode files inside `docs/spec-contracts/` unless explicitly instructed by the user.
