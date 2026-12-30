@@ -1,18 +1,4 @@
-import { initializeApp } from 'firebase-admin/app';
-import { getFirestore } from 'firebase-admin/firestore';
-
-// Always point at the local Firestore emulator (never production)
-process.env['FIRESTORE_EMULATOR_HOST'] ||= '127.0.0.1:8080';
-
-const PROJECT_ID = process.env['FIREBASE_PROJECT_ID'] || process.env['GCLOUD_PROJECT'];
-if (!PROJECT_ID) {
-  throw new Error(
-    'Missing FIREBASE_PROJECT_ID (or GCLOUD_PROJECT). Copy .env.example to .env and set FIREBASE_PROJECT_ID.',
-  );
-}
-
-initializeApp({ projectId: PROJECT_ID });
-const db = getFirestore();
+import { runSeed } from './firebase-emulator';
 
 const masterCashbookEntries = [
   // Formation & initial setup entries (older than the 60d rolling comparison windows)
@@ -439,25 +425,7 @@ const supplierInvoices = [
   },
 ];
 
-async function seed(): Promise<void> {
-  const batch = db.batch();
-
-  for (const { id, ...data } of masterCashbookEntries) {
-    batch.set(db.collection('master-cashbook-00').doc(id), data);
-  }
-
-  for (const { id, ...data } of supplierInvoices) {
-    batch.set(db.collection('supplier-invoices-00').doc(id), data);
-  }
-
-  await batch.commit();
-
-  console.log(
-    `Seeded ${masterCashbookEntries.length} docs into master-cashbook-00 and ${supplierInvoices.length} docs into supplier-invoices-00 (project: ${PROJECT_ID}).`,
-  );
-}
-
-seed().catch((err) => {
-  console.error('Seed failed:', err);
-  process.exit(1);
+runSeed({
+  'master-cashbook-00': masterCashbookEntries,
+  'supplier-invoices-00': supplierInvoices,
 });

@@ -1,40 +1,8 @@
-import { initializeApp } from 'firebase-admin/app';
-import { getFirestore } from 'firebase-admin/firestore';
-
-// Always point at the local Firestore emulator (never production)
-process.env['FIRESTORE_EMULATOR_HOST'] ||= '127.0.0.1:8080';
-
-const PROJECT_ID = process.env['FIREBASE_PROJECT_ID'] || process.env['GCLOUD_PROJECT'];
-if (!PROJECT_ID) {
-  throw new Error(
-    'Missing FIREBASE_PROJECT_ID (or GCLOUD_PROJECT). Copy .env.example to .env and set FIREBASE_PROJECT_ID.',
-  );
-}
-
-initializeApp({ projectId: PROJECT_ID });
-const db = getFirestore();
-
-interface InputVariable<T extends number | boolean | string = number | boolean | string> {
-  label: string;
-  baselineValue: T;
-  unit: string;
-  notes: string;
-}
-
-interface InputSectionDoc {
-  id: string;
-  sectionOrder: number;
-  category: string;
-  variables: Record<string, InputVariable>;
-}
-
-interface SupplierQuoteDoc {
-  id: string;
-  supplier: string;
-  unitPriceExVatGbp: number;
-  unitsOrdered: number;
-  carriagePalletFeeGbp: number;
-}
+import type {
+  InputSectionDoc,
+  SupplierQuoteDoc,
+} from '../src/app/dashboard/interfaces/pro-formas.interface';
+import { runSeed } from './firebase-emulator';
 
 const inputs: InputSectionDoc[] = [
   {
@@ -260,25 +228,7 @@ const supplierQuotes: SupplierQuoteDoc[] = [
   },
 ];
 
-async function seed(): Promise<void> {
-  const batch = db.batch();
-
-  for (const { id, ...data } of inputs) {
-    batch.set(db.collection('inputs-00').doc(id), data);
-  }
-
-  for (const { id, ...data } of supplierQuotes) {
-    batch.set(db.collection('supplier-quotes-00').doc(id), data);
-  }
-
-  await batch.commit();
-
-  console.log(
-    `Seeded ${inputs.length} docs into inputs-00 and ${supplierQuotes.length} docs into supplier-quotes-00 (project: ${PROJECT_ID}).`,
-  );
-}
-
-seed().catch((err) => {
-  console.error('Seed failed:', err);
-  process.exit(1);
+runSeed({
+  'inputs-00': inputs,
+  'supplier-quotes-00': supplierQuotes,
 });

@@ -1,19 +1,5 @@
-import { initializeApp } from 'firebase-admin/app';
-import { getFirestore } from 'firebase-admin/firestore';
 import type { UnitEconomicsSectionDoc } from '../src/app/dashboard/interfaces/pro-formas.interface';
-
-// Always point at the local Firestore emulator (never production)
-process.env['FIRESTORE_EMULATOR_HOST'] ||= '127.0.0.1:8080';
-
-const PROJECT_ID = process.env['FIREBASE_PROJECT_ID'] || process.env['GCLOUD_PROJECT'];
-if (!PROJECT_ID) {
-  throw new Error(
-    'Missing FIREBASE_PROJECT_ID (or GCLOUD_PROJECT). Copy .env.example to .env and set FIREBASE_PROJECT_ID.',
-  );
-}
-
-initializeApp({ projectId: PROJECT_ID });
-const db = getFirestore();
+import { runSeed } from './firebase-emulator';
 
 const unitEconomics: UnitEconomicsSectionDoc[] = [
   {
@@ -208,21 +194,6 @@ const unitEconomics: UnitEconomicsSectionDoc[] = [
   },
 ];
 
-async function seed(): Promise<void> {
-  const batch = db.batch();
-
-  for (const { id, ...data } of unitEconomics) {
-    batch.set(db.collection('unit-economics-00').doc(id), data);
-  }
-
-  await batch.commit();
-
-  console.log(
-    `Seeded ${unitEconomics.length} docs into unit-economics-00 (project: ${PROJECT_ID}).`,
-  );
-}
-
-seed().catch((err) => {
-  console.error('Seed failed:', err);
-  process.exit(1);
+runSeed({
+  'unit-economics-00': unitEconomics,
 });
