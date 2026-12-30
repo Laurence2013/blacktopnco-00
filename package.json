@@ -10,6 +10,7 @@
     "emulators": "firebase emulators:start --import=./.emulator-data --export-on-exit=./.emulator-data",
     "ledger:emulators": "node --env-file-if-exists=.env scripts/ledger-emulators.ts",
     "proformas:emulators": "node --env-file-if-exists=.env scripts/proformas-emulators.ts",
+    "unit-economics:emulators": "node --env-file-if-exists=.env scripts/unit-economics.ts",
     "test:california-scents": "ng test --include=\"**/california-scents.schema.spec.ts\"",
     "test:product-data": "ng test --include=\"**/product-data.service.spec.ts\"",
     "serve:ssr:blacktopnco-01": "node dist/blacktopnco-01/server/server.mjs"

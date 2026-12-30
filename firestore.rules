@@ -122,6 +122,15 @@ rules_version = '2';
 //   - unitsOrdered: int (required, 1..1000000)
 //   - carriagePalletFeeGbp: number (required, 0..100000)
 //
+// Collection: unit-economics-00
+// Document ID: {sectionId} (e.g. cycle-1-opening-allocation-landed-cost)
+// Fields (discriminated union on layout):
+//   - sectionOrder: int (required, 1..100)
+//   - category: string (required, 1..120 chars)
+//   - layout: string (required, enum: 'metrics' | 'waterfall')
+//   - metrics: map (required when layout == 'metrics', 1..50 metric entries)
+//   - rows: map (required when layout == 'waterfall', 1..50 waterfall row entries)
+//
 // ===============================================================
 
 service cloud.firestore {
@@ -391,6 +400,25 @@ service cloud.firestore {
           data.carriagePalletFeeGbp >= 0 && data.carriagePalletFeeGbp <= 100000;
     }
 
+    function isValidUnitEconomicsSection(data) {
+      return data.sectionOrder is int && data.sectionOrder >= 1 && data.sectionOrder <= 100 &&
+        validStringLength(data, 'category', 1, 120) &&
+        (
+          (
+            data.layout == 'metrics' &&
+            hasOnlyAllowedFields(['sectionOrder', 'category', 'layout', 'metrics']) &&
+            hasRequiredFields(['sectionOrder', 'category', 'layout', 'metrics']) &&
+            data.metrics is map && data.metrics.size() >= 1 && data.metrics.size() <= 50
+          ) ||
+          (
+            data.layout == 'waterfall' &&
+            hasOnlyAllowedFields(['sectionOrder', 'category', 'layout', 'rows']) &&
+            hasRequiredFields(['sectionOrder', 'category', 'layout', 'rows']) &&
+            data.rows is map && data.rows.size() >= 1 && data.rows.size() <= 50
+          )
+        );
+    }
+
     // ===============================================================
     // Collection Rules
     // ===============================================================
@@ -478,6 +506,14 @@ service cloud.firestore {
       allow read: if isAdmin();
       allow create: if isAdmin() && isValidSupplierQuote(request.resource.data);
       allow update: if isAdmin() && isValidSupplierQuote(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    // Unit Economics: admin-only channel waterfall & break-even model sections
+    match /unit-economics-00/{sectionId} {
+      allow read: if isAdmin();
+      allow create: if isAdmin() && isValidUnitEconomicsSection(request.resource.data);
+      allow update: if isAdmin() && isValidUnitEconomicsSection(request.resource.data);
       allow delete: if isAdmin();
     }
 

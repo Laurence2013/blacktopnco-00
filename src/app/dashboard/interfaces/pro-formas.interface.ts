@@ -17,6 +17,7 @@ export interface SupplierQuoteDoc {
   unitsOrdered: number;
   carriagePalletFeeGbp: number;
 }
+
 export interface UnitEconomicsMetric<T extends number | string = number | string> {
   label: string;
   value: T;

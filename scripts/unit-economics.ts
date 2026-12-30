@@ -1,5 +1,6 @@
 import { initializeApp } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
+import type { UnitEconomicsSectionDoc } from '../src/app/dashboard/interfaces/pro-formas.interface';
 
 // Always point at the local Firestore emulator (never production)
 process.env['FIRESTORE_EMULATOR_HOST'] ||= '127.0.0.1:8080';
@@ -13,42 +14,6 @@ if (!PROJECT_ID) {
 
 initializeApp({ projectId: PROJECT_ID });
 const db = getFirestore();
-
-interface UnitEconomicsMetric<T extends number | string = number | string> {
-  label: string;
-  value: T;
-  unit: string;
-  notes: string;
-}
-
-interface UnitEconomicsMetricsSectionDoc {
-  id: string;
-  sectionOrder: number;
-  category: string;
-  layout: 'metrics';
-  metrics: Record<string, UnitEconomicsMetric>;
-}
-
-interface WaterfallLineItem {
-  label: string;
-  unit: '£' | '%';
-  ebayPreVat: number;
-  ebayPostVat: number;
-  amazonFbaPreVat: number;
-  amazonFbaPostVat: number;
-  webAppDtcPreVat: number;
-  webAppDtcPostVat: number;
-}
-
-interface UnitEconomicsWaterfallSectionDoc {
-  id: string;
-  sectionOrder: number;
-  category: string;
-  layout: 'waterfall';
-  rows: Record<string, WaterfallLineItem>;
-}
-
-type UnitEconomicsSectionDoc = UnitEconomicsMetricsSectionDoc | UnitEconomicsWaterfallSectionDoc;
 
 const unitEconomics: UnitEconomicsSectionDoc[] = [
   {

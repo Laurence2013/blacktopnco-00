@@ -28,10 +28,6 @@ interface InputSectionDoc {
   variables: Record<string, InputVariable>;
 }
 
-interface ProFormaDoc extends Record<string, unknown> {
-  id: string;
-}
-
 interface SupplierQuoteDoc {
   id: string;
   supplier: string;
@@ -264,8 +260,6 @@ const supplierQuotes: SupplierQuoteDoc[] = [
   },
 ];
 
-const unitEconomics: ProFormaDoc[] = [];
-
 async function seed(): Promise<void> {
   const batch = db.batch();
 
@@ -277,14 +271,10 @@ async function seed(): Promise<void> {
     batch.set(db.collection('supplier-quotes-00').doc(id), data);
   }
 
-  for (const { id, ...data } of unitEconomics) {
-    batch.set(db.collection('Unit Economics').doc(id), data);
-  }
-
   await batch.commit();
 
   console.log(
-    `Seeded ${inputs.length} docs into inputs-00, ${supplierQuotes.length} docs into supplier-quotes-00, and ${unitEconomics.length} docs into Unit Economics (project: ${PROJECT_ID}).`,
+    `Seeded ${inputs.length} docs into inputs-00 and ${supplierQuotes.length} docs into supplier-quotes-00 (project: ${PROJECT_ID}).`,
   );
 }
 

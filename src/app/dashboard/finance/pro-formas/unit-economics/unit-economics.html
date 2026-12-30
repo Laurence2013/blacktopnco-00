@@ -1,14 +1,106 @@
 <section class="feature-view" aria-labelledby="unit-economics-heading">
   <header class="feature-header">
     <h2 id="unit-economics-heading" class="feature-title">Unit Economics</h2>
+    <span class="doc-count">{{ sectionViews().length }} sections</span>
   </header>
 
   <div class="tab-placeholders">
-    <section class="placeholder-card" aria-labelledby="unit-economics-placeholder-heading">
-      <h3 id="unit-economics-placeholder-heading" class="placeholder-title">unit-economics-00</h3>
-      <p class="placeholder-text">
-        Placeholder section ready for future channel unit economics breakdown.
-      </p>
-    </section>
+    @for (section of sectionViews(); track section.id) {
+      <section class="ledger-section" [attr.aria-labelledby]="'unit-econ-section-' + section.id">
+        <div class="section-header">
+          <h3 [id]="'unit-econ-section-' + section.id" class="placeholder-title">
+            {{ section.category }}
+          </h3>
+          <span class="doc-count">
+            {{ section.rows.length }} {{ section.layout === 'metrics' ? 'metrics' : 'line items' }}
+          </span>
+        </div>
+
+        <div
+          class="ledger-table-wrap"
+          tabindex="0"
+          role="region"
+          [attr.aria-label]="section.category + ' table'"
+        >
+          @if (section.layout === 'metrics') {
+            <table class="ledger-table">
+              <caption class="sr-only">
+                {{ section.category }} metrics
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Metric</th>
+                  <th scope="col" class="num-col">Value</th>
+                  <th scope="col">Unit</th>
+                  <th scope="col">Notes</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (metric of section.rows; track metric.label) {
+                  <tr class="ledger-row">
+                    <td class="param-cell">{{ metric.label }}</td>
+                    <td class="num-col mono-cell gross-cell">{{ formatMetricValue(metric) }}</td>
+                    <td class="nowrap-cell">
+                      <span class="unit-badge">{{ metric.unit }}</span>
+                    </td>
+                    <td class="notes-cell">{{ metric.notes }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          } @else {
+            <table class="ledger-table">
+              <caption class="sr-only">
+                {{ section.category }} channel breakdown
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Waterfall Line Item</th>
+                  <th scope="col" class="num-col">eBay (Pre-VAT)</th>
+                  <th scope="col" class="num-col">eBay (Post-VAT)</th>
+                  <th scope="col" class="num-col">Amazon FBA (Pre-VAT)</th>
+                  <th scope="col" class="num-col">Amazon FBA (Post-VAT)</th>
+                  <th scope="col" class="num-col">Web App DTC (Pre-VAT)</th>
+                  <th scope="col" class="num-col">Web App DTC (Post-VAT)</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of section.rows; track row.key) {
+                  <tr class="ledger-row">
+                    <td class="param-cell">{{ row.label }}</td>
+                    <td class="num-col mono-cell" [class.gross-cell]="row.highlight">
+                      {{ formatWaterfallValue(row.ebayPreVat, row.unit) }}
+                    </td>
+                    <td class="num-col mono-cell" [class.gross-cell]="row.highlight">
+                      {{ formatWaterfallValue(row.ebayPostVat, row.unit) }}
+                    </td>
+                    <td class="num-col mono-cell" [class.gross-cell]="row.highlight">
+                      {{ formatWaterfallValue(row.amazonFbaPreVat, row.unit) }}
+                    </td>
+                    <td class="num-col mono-cell" [class.gross-cell]="row.highlight">
+                      {{ formatWaterfallValue(row.amazonFbaPostVat, row.unit) }}
+                    </td>
+                    <td class="num-col mono-cell" [class.gross-cell]="row.highlight">
+                      {{ formatWaterfallValue(row.webAppDtcPreVat, row.unit) }}
+                    </td>
+                    <td class="num-col mono-cell" [class.gross-cell]="row.highlight">
+                      {{ formatWaterfallValue(row.webAppDtcPostVat, row.unit) }}
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          }
+        </div>
+      </section>
+    } @empty {
+      <section class="ledger-section" aria-labelledby="unit-economics-empty-heading">
+        <div class="section-header">
+          <h3 id="unit-economics-empty-heading" class="placeholder-title">unit-economics-00</h3>
+          <span class="doc-count">0 sections</span>
+        </div>
+        <p class="ledger-empty">No unit-economics-00 documents loaded yet.</p>
+      </section>
+    }
   </div>
 </section>
