@@ -1,4 +1,7 @@
-import { Component, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { map } from 'rxjs';
+import { FinanceLinksService } from '../../services/settings/finance-links.service';
 import { InputsComponent } from './inputs/inputs';
 import { SupplierQuotesComponent } from './supplier-quotes/supplier-quotes';
 import { UnitEconomicsComponent } from './unit-economics/unit-economics';
@@ -12,8 +15,14 @@ type ProFormasTab = 'inputs' | 'supplier-quotes' | 'unit-economics';
   styleUrl: './pro-formas.css',
 })
 export class ProFormasComponent {
-  protected readonly sheetUrl =
-    'https://docs.google.com/spreadsheets/d/1HqWIrwa-EwRtBch1pUgKWaMsZUiRvVOy9WqSrdtnbhM/edit?gid=0#gid=0';
+  private readonly financeLinksService = inject(FinanceLinksService);
+
+  protected readonly sheetUrl = toSignal(
+    this.financeLinksService
+      .getFinanceLinks()
+      .pipe(map((links) => links?.proFormasSheetUrl ?? null)),
+    { initialValue: null },
+  );
 
   protected readonly activeTab = signal<ProFormasTab>('inputs');
 

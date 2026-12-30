@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { expectNoA11yViolations } from '../../../testing/axe.helper';
 import { BookkeepingService } from '../../services/bookkeeping/bookkeeping.service';
+import { FinanceLinksService } from '../../services/settings/finance-links.service';
 import { BookkeepingComponent } from './bookkeeping';
 
 describe('BookkeepingComponent', () => {
@@ -17,6 +18,10 @@ describe('BookkeepingComponent', () => {
             getMasterCashbookDocs: () => of([]),
             getSupplierInvoiceDocs: () => of([]),
           },
+        },
+        {
+          provide: FinanceLinksService,
+          useValue: { getFinanceLinks: () => of(null) },
         },
       ],
     }).compileComponents();

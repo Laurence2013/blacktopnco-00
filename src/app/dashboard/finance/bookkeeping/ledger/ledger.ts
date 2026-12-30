@@ -1,8 +1,10 @@
 import { CurrencyPipe } from '@angular/common';
 import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { map } from 'rxjs';
 
 import { BookkeepingService } from '../../../services/bookkeeping/bookkeeping.service';
+import { FinanceLinksService } from '../../../services/settings/finance-links.service';
 import { MasterCashbookDoc } from '../../../interfaces/bookkeeping.interface';
 
 @Component({
@@ -13,10 +15,13 @@ import { MasterCashbookDoc } from '../../../interfaces/bookkeeping.interface';
 })
 export class LedgerComponent {
   private readonly bookkeepingService = inject(BookkeepingService);
+  private readonly financeLinksService = inject(FinanceLinksService);
   private readonly destroyRef = inject(DestroyRef);
 
-  protected readonly sheetUrl =
-    'https://docs.google.com/spreadsheets/d/1o15uwdAEsj-yQj6OJkh-A7DJNfXb7NBjb5AgSWqW-Z4/edit';
+  protected readonly sheetUrl = toSignal(
+    this.financeLinksService.getFinanceLinks().pipe(map((links) => links?.ledgerSheetUrl ?? null)),
+    { initialValue: null },
+  );
 
   protected readonly ledgerDetails = signal<readonly MasterCashbookDoc[]>([]);
   protected readonly sortedLedgerDetails = computed(() =>

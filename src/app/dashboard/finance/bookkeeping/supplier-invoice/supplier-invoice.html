@@ -1,9 +1,11 @@
 <section class="feature-view" aria-labelledby="supplier-invoice-heading">
   <header class="feature-header">
     <h2 id="supplier-invoice-heading" class="feature-title">Supplier Invoices</h2>
-    <a class="sheet-link" [href]="sheetUrl" target="_blank" rel="noopener noreferrer">
-      Open in Google Sheets<span class="sr-only"> (opens in a new tab)</span>
-    </a>
+    @if (sheetUrl(); as url) {
+      <a class="sheet-link" [href]="url" target="_blank" rel="noopener noreferrer">
+        Open in Google Sheets<span class="sr-only"> (opens in a new tab)</span>
+      </a>
+    }
   </header>
 
   <div class="tab-placeholders">

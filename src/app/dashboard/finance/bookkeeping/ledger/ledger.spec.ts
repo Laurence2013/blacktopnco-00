@@ -3,7 +3,10 @@ import { of } from 'rxjs';
 import { expectNoA11yViolations } from '../../../../testing/axe.helper';
 import { MasterCashbookDoc } from '../../../interfaces/bookkeeping.interface';
 import { BookkeepingService } from '../../../services/bookkeeping/bookkeeping.service';
+import { FinanceLinksService } from '../../../services/settings/finance-links.service';
 import { LedgerComponent } from './ledger';
+
+const MOCK_LEDGER_SHEET_URL = 'https://example.com/sheets/demo-ledger';
 
 const UNSORTED_MOCK_DOCS: readonly MasterCashbookDoc[] = [
   {
@@ -49,6 +52,16 @@ describe('LedgerComponent', () => {
           provide: BookkeepingService,
           useValue: { getMasterCashbookDocs: () => of([...docs]) },
         },
+        {
+          provide: FinanceLinksService,
+          useValue: {
+            getFinanceLinks: () =>
+              of({
+                ledgerSheetUrl: MOCK_LEDGER_SHEET_URL,
+                proFormasSheetUrl: 'https://example.com/sheets/demo-proformas',
+              }),
+          },
+        },
       ],
     }).compileComponents();
 
@@ -69,9 +82,7 @@ describe('LedgerComponent', () => {
 
     const link = compiled.querySelector<HTMLAnchorElement>('a.sheet-link');
     expect(link?.textContent).toContain('Open in Google Sheets');
-    expect(link?.getAttribute('href')).toBe(
-      'https://docs.google.com/spreadsheets/d/1o15uwdAEsj-yQj6OJkh-A7DJNfXb7NBjb5AgSWqW-Z4/edit',
-    );
+    expect(link?.getAttribute('href')).toBe(MOCK_LEDGER_SHEET_URL);
     expect(link?.getAttribute('target')).toBe('_blank');
     expect(link?.getAttribute('rel')).toBe('noopener noreferrer');
   });

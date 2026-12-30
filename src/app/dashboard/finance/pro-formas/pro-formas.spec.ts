@@ -2,7 +2,10 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { expectNoA11yViolations } from '../../../testing/axe.helper';
 import { ProFormasService } from '../../services/pro-formas/pro-formas.service';
+import { FinanceLinksService } from '../../services/settings/finance-links.service';
 import { ProFormasComponent } from './pro-formas';
+
+const MOCK_PROFORMAS_SHEET_URL = 'https://example.com/sheets/demo-proformas';
 
 describe('ProFormasComponent', () => {
   let fixture: ComponentFixture<ProFormasComponent>;
@@ -17,6 +20,16 @@ describe('ProFormasComponent', () => {
             getInputs: () => of([]),
             getSupplierQuotes: () => of([]),
             getUnitEconomics: () => of([]),
+          },
+        },
+        {
+          provide: FinanceLinksService,
+          useValue: {
+            getFinanceLinks: () =>
+              of({
+                ledgerSheetUrl: 'https://example.com/sheets/demo-ledger',
+                proFormasSheetUrl: MOCK_PROFORMAS_SHEET_URL,
+              }),
           },
         },
       ],
@@ -50,9 +63,7 @@ describe('ProFormasComponent', () => {
 
     const link = compiled.querySelector<HTMLAnchorElement>('a.sheet-link');
     expect(link?.textContent).toContain('Open in Google Sheets');
-    expect(link?.getAttribute('href')).toBe(
-      'https://docs.google.com/spreadsheets/d/1HqWIrwa-EwRtBch1pUgKWaMsZUiRvVOy9WqSrdtnbhM/edit?gid=0#gid=0',
-    );
+    expect(link?.getAttribute('href')).toBe(MOCK_PROFORMAS_SHEET_URL);
     expect(link?.getAttribute('target')).toBe('_blank');
     expect(link?.getAttribute('rel')).toBe('noopener noreferrer');
   });

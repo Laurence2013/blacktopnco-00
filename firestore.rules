@@ -131,6 +131,12 @@ rules_version = '2';
 //   - metrics: map (required when layout == 'metrics', 1..50 metric entries)
 //   - rows: map (required when layout == 'waterfall', 1..50 waterfall row entries)
 //
+// Collection: settings-00
+// Document ID: finance-links
+// Fields:
+//   - ledgerSheetUrl: string (required, valid http/https URL <= 500 chars)
+//   - proFormasSheetUrl: string (required, valid http/https URL <= 500 chars)
+//
 // ===============================================================
 
 service cloud.firestore {
@@ -419,6 +425,13 @@ service cloud.firestore {
         );
     }
 
+    function isValidFinanceLinks(data) {
+      return hasOnlyAllowedFields(['ledgerSheetUrl', 'proFormasSheetUrl']) &&
+        hasRequiredFields(['ledgerSheetUrl', 'proFormasSheetUrl']) &&
+        isValidUrl(data.ledgerSheetUrl) &&
+        isValidUrl(data.proFormasSheetUrl);
+    }
+
     // ===============================================================
     // Collection Rules
     // ===============================================================
@@ -514,6 +527,14 @@ service cloud.firestore {
       allow read: if isAdmin();
       allow create: if isAdmin() && isValidUnitEconomicsSection(request.resource.data);
       allow update: if isAdmin() && isValidUnitEconomicsSection(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    // Admin Settings (Finance Sheet Links): strictly admin-only
+    match /settings-00/finance-links {
+      allow read: if isAdmin();
+      allow create: if isAdmin() && isValidFinanceLinks(request.resource.data);
+      allow update: if isAdmin() && isValidFinanceLinks(request.resource.data);
       allow delete: if isAdmin();
     }
 

@@ -37,7 +37,8 @@ Contract:
 
 Requirements (EARS):
 1. THE UnitEconomicsComponent SHALL initialize unitEconomics to an empty array ([]).
-2. WHEN UnitEconomicsComponent is initialized, THE component SHALL invoke public getUnitEconomics(): void to fetch sections from ProFormasService.getUnitEconomics().
+2. WHEN UnitEconomicsComponent is initialized, THE component SHALL invoke public getUnitEconomics(): void to fetch sections 
+	FROM ProFormasService.getUnitEconomics().
 3. WHEN ProFormasService.getUnitEconomics() emits documents, THE component SHALL update unitEconomics with the emitted UnitEconomicsSectionDoc[] array.
 4. IF ProFormasService.getUnitEconomics() emits an empty array, THEN unitEconomics SHALL remain [].
 5. WHEN UnitEconomicsComponent is destroyed, THE component SHALL automatically unsubscribe from ProFormasService.getUnitEconomics().

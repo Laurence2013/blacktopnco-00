@@ -7,7 +7,7 @@
 - **Route:** `/dashboard/finance/pro-formas`
 - **External link (`target="_blank" rel="noopener noreferrer"`):**
   - Label: `Open in Google Sheets`
-  - URL: `https://docs.google.com/spreadsheets/d/1HqWIrwa-EwRtBch1pUgKWaMsZUiRvVOy9WqSrdtnbhM/edit?gid=0#gid=0`
+  - URL: loaded at runtime from admin-only Firestore document `settings-00/finance-links` (`proFormasSheetUrl`) via `FinanceLinksService`.
 - **Layout:** Container importing `InputsComponent`, `SupplierQuotesComponent`, and `UnitEconomicsComponent`, with an accessible `role="tablist"` switcher (`activeTab = signal<'inputs' | 'supplier-quotes' | 'unit-economics'>('inputs')`).
 
 ## Data Service & Interfaces

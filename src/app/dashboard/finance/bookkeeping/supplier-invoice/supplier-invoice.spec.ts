@@ -3,7 +3,10 @@ import { of } from 'rxjs';
 import { expectNoA11yViolations } from '../../../../testing/axe.helper';
 import { SupplierInvoiceDocs } from '../../../interfaces/bookkeeping.interface';
 import { BookkeepingService } from '../../../services/bookkeeping/bookkeeping.service';
+import { FinanceLinksService } from '../../../services/settings/finance-links.service';
 import { SupplierInvoiceComponent } from './supplier-invoice';
+
+const MOCK_LEDGER_SHEET_URL = 'https://example.com/sheets/demo-ledger';
 
 const UNSORTED_MOCK_INVOICES: readonly SupplierInvoiceDocs[] = [
   {
@@ -47,6 +50,16 @@ describe('SupplierInvoiceComponent', () => {
           provide: BookkeepingService,
           useValue: { getSupplierInvoiceDocs: () => of([...docs]) },
         },
+        {
+          provide: FinanceLinksService,
+          useValue: {
+            getFinanceLinks: () =>
+              of({
+                ledgerSheetUrl: MOCK_LEDGER_SHEET_URL,
+                proFormasSheetUrl: 'https://example.com/sheets/demo-proformas',
+              }),
+          },
+        },
       ],
     }).compileComponents();
 
@@ -66,6 +79,9 @@ describe('SupplierInvoiceComponent', () => {
     expect(compiled.querySelector('.ledger-empty')?.textContent?.trim()).toBe(
       'No supplier invoice documents loaded yet.',
     );
+
+    const link = compiled.querySelector<HTMLAnchorElement>('a.sheet-link');
+    expect(link?.getAttribute('href')).toBe(MOCK_LEDGER_SHEET_URL);
   });
 
   it('renders rows ordered chronologically by invoiceDate from getSupplierInvoices()', async () => {

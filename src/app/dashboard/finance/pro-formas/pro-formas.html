@@ -33,9 +33,11 @@
       </button>
     </div>
 
-    <a class="sheet-link" [href]="sheetUrl" target="_blank" rel="noopener noreferrer">
-      Open in Google Sheets<span class="sr-only"> (opens in a new tab)</span>
-    </a>
+    @if (sheetUrl(); as url) {
+      <a class="sheet-link" [href]="url" target="_blank" rel="noopener noreferrer">
+        Open in Google Sheets<span class="sr-only"> (opens in a new tab)</span>
+      </a>
+    }
   </header>
 
   @switch (activeTab()) {

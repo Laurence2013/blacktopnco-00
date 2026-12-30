@@ -7,6 +7,7 @@ import { DashboardComponent } from './dashboard';
 import { AdminAuthService } from './services/auth/admin-auth.service';
 import { BookkeepingService } from './services/bookkeeping/bookkeeping.service';
 import { ProFormasService } from './services/pro-formas/pro-formas.service';
+import { FinanceLinksService } from './services/settings/finance-links.service';
 
 describe('DashboardComponent', () => {
   beforeEach(async () => {
@@ -28,6 +29,10 @@ describe('DashboardComponent', () => {
         {
           provide: ProFormasService,
           useValue: { getInputs: () => of([]) },
+        },
+        {
+          provide: FinanceLinksService,
+          useValue: { getFinanceLinks: () => of(null) },
         },
       ],
     }).compileComponents();
