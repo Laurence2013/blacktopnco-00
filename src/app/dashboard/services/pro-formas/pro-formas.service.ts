@@ -3,7 +3,7 @@ import { inject, PLATFORM_ID, Service } from '@angular/core';
 import { collection, getDocs } from 'firebase/firestore';
 import { catchError, from, map, Observable, of } from 'rxjs';
 import { FirebaseService } from '../../../services/firebase.service';
-import { InputSectionDoc } from '../../interfaces/pro-formas.interface';
+import { InputSectionDoc, SupplierQuoteDoc } from '../../interfaces/pro-formas.interface';
 
 @Service()
 export class ProFormasService {
@@ -25,6 +25,25 @@ export class ProFormasService {
       ),
       catchError((error: unknown) => {
         console.error('[ProFormasService] Failed to fetch inputs-00:', error);
+        return of([]);
+      }),
+    );
+  }
+  public getSupplierQuotes(): Observable<SupplierQuoteDoc[]> {
+    if (!isPlatformBrowser(this.platformId)) {
+      return of([]);
+    }
+
+    const quotesRef = collection(this.firebase.firestore, 'supplier-quotes-00');
+    return from(getDocs(quotesRef)).pipe(
+      map((snapshot) =>
+        snapshot.docs.map((doc) => ({
+          id: doc.id,
+          ...(doc.data() as Omit<SupplierQuoteDoc, 'id'>),
+        })),
+      ),
+      catchError((error: unknown) => {
+        console.error('[ProFormasService] Failed to fetch supplier-quotes-00:', error);
         return of([]);
       }),
     );

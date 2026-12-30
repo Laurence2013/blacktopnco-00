@@ -50,3 +50,15 @@ Verify: [
 4. CREATE 'public getInputs(): void {...}'
 	4-00: CALL 'this.proFormasService.getInputs()'
 	4-01: PIPE 'takeUntilDestroyed(this.destroyRef)' AND subscribe -> 'this.inputSections.set(docs)'
+
+ID: draft-04
+Status: completed
+Implement: src/app/dashboard/services/pro-formas/pro-formas.service.ts
+Verify: ng test --include=src/app/dashboard/services/pro-formas/pro-formas.service.spec.ts
+1. THE ProFormasService SHALL expose public getSupplierQuotes(): Observable<SupplierQuoteDoc[]> using SupplierQuoteDoc 
+	from src/app/dashboard/interfaces/pro-formas.interface.ts.
+2. IF the platform is not a browser (!isPlatformBrowser(this.platformId)), THEN getSupplierQuotes() SHALL return of([]) 
+	without querying Firestore.
+3. WHEN getSupplierQuotes() is called in a browser, THE service SHALL read all documents from Firestore collection 
+	'supplier-quotes-00' and map each document to SupplierQuoteDoc (including id: doc.id).
+4. IF Firestore throws an error, THEN getSupplierQuotes() SHALL log the error with console.error(...) and return of([]).

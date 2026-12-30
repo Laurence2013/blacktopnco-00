@@ -24,4 +24,14 @@ describe('ProFormasService', () => {
 
     expect(await firstValueFrom(serverService.getInputs())).toEqual([]);
   });
+
+  it('returns an empty array for getSupplierQuotes() on server platform (SSR-safe)', async () => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [{ provide: PLATFORM_ID, useValue: 'server' }],
+    });
+    const serverService = TestBed.inject(ProFormasService);
+
+    expect(await firstValueFrom(serverService.getSupplierQuotes())).toEqual([]);
+  });
 });
