@@ -13,7 +13,7 @@ describe('StorefrontComponent', () => {
       imports: [StorefrontComponent],
       providers: [
         provideRouter(routes),
-        { provide: NewsletterService, useValue: { subscribe: () => of(undefined) } },
+        { provide: NewsletterService, useValue: { emailSub: () => of(undefined) } },
       ],
     }).compileComponents();
   });

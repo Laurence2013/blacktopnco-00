@@ -13,7 +13,7 @@ describe('AccountComponent', () => {
       imports: [AccountComponent],
       providers: [
         provideRouter([]),
-        { provide: NewsletterService, useValue: { subscribe: () => of(undefined) } },
+        { provide: NewsletterService, useValue: { emailSub: () => of(undefined) } },
       ],
     }).compileComponents();
 

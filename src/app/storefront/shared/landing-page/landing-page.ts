@@ -1,8 +1,8 @@
-import { Component, DestroyRef, inject, input, signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Component, computed, inject, input, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { email, form, FormField, required } from '@angular/forms/signals';
 import { RouterLink } from '@angular/router';
-import { catchError, EMPTY, finalize } from 'rxjs';
+import { catchError, exhaustMap, map, of, startWith, Subject, tap } from 'rxjs';
 import { NewsletterSourceRoute } from '../../interfaces/newsletter.interface';
 import { NewsletterService } from '../../services/newsletter/newsletter.service';
 
@@ -16,6 +16,18 @@ export interface SocialLinkItem {
   readonly url: string;
 }
 
+type SubmitAction =
+  | { readonly kind: 'invalid'; readonly message: string }
+  | { readonly kind: 'valid'; readonly email: string; readonly sourceRoute: NewsletterSourceRoute };
+
+type SubmitState =
+  | { readonly status: 'idle'; readonly errorMessage: null }
+  | { readonly status: 'submitting'; readonly errorMessage: null }
+  | { readonly status: 'submitted'; readonly errorMessage: null }
+  | { readonly status: 'error'; readonly errorMessage: string };
+
+const INITIAL_SUBMIT_STATE: SubmitState = { status: 'idle', errorMessage: null };
+
 @Component({
   selector: 'app-storefront-landing-page',
   imports: [FormField, RouterLink],
@@ -24,7 +36,7 @@ export interface SocialLinkItem {
 })
 export class StorefrontLandingPageComponent {
   private readonly newsletterService = inject(NewsletterService);
-  private readonly destroyRef = inject(DestroyRef);
+  private readonly submitTrigger$ = new Subject<SubmitAction>();
 
   readonly pageTitle = input.required<string>();
   readonly sectionHeading = input.required<string>();
@@ -39,10 +51,6 @@ export class StorefrontLandingPageComponent {
     { label: 'TikTok', url: '' },
   ];
 
-  protected readonly submitting = signal(false);
-  protected readonly submitted = signal(false);
-  protected readonly errorMessage = signal<string | null>(null);
-
   protected readonly formModel = signal<NewsletterFormModel>({
     email: '',
     marketingConsent: false,
@@ -56,32 +64,48 @@ export class StorefrontLandingPageComponent {
     });
   });
 
+  private readonly submitState = toSignal(
+    this.submitTrigger$.pipe(
+      exhaustMap((action) => {
+        if (action.kind === 'invalid') {
+          return of<SubmitState>({ status: 'error', errorMessage: action.message });
+        }
+
+        return this.newsletterService.emailSub(action.email, action.sourceRoute).pipe(
+          tap(() => this.formModel.set({ email: '', marketingConsent: false })),
+          map((): SubmitState => ({ status: 'submitted', errorMessage: null })),
+          startWith<SubmitState>({ status: 'submitting', errorMessage: null }),
+          catchError(() =>
+            of<SubmitState>({
+              status: 'error',
+              errorMessage: 'Could not complete sign-up right now. Please try again shortly.',
+            }),
+          ),
+        );
+      }),
+    ),
+    { initialValue: INITIAL_SUBMIT_STATE },
+  );
+
+  protected readonly submitting = computed(() => this.submitState().status === 'submitting');
+  protected readonly submitted = computed(() => this.submitState().status === 'submitted');
+  protected readonly errorMessage = computed(() => this.submitState().errorMessage);
+
   protected onSubmit(event: Event): void {
     event.preventDefault();
-    this.errorMessage.set(null);
-    this.submitted.set(false);
 
     if (this.newsletterForm().invalid() || !this.formModel().marketingConsent) {
-      this.errorMessage.set('Please enter a valid email address and tick the consent box.');
+      this.submitTrigger$.next({
+        kind: 'invalid',
+        message: 'Please enter a valid email address and tick the consent box.',
+      });
       return;
     }
 
-    this.submitting.set(true);
-
-
-    this.newsletterService
-      .emailSub(this.formModel().email, this.sourceRoute())
-      .pipe(
-        catchError(() => {
-          this.errorMessage.set('Could not complete sign-up right now. Please try again shortly.');
-          return EMPTY;
-        }),
-        finalize(() => this.submitting.set(false)),
-        takeUntilDestroyed(this.destroyRef),
-      )
-      .subscribe(() => {
-        this.submitted.set(true);
-        this.formModel.set({ email: '', marketingConsent: false });
-      });
+    this.submitTrigger$.next({
+      kind: 'valid',
+      email: this.formModel().email,
+      sourceRoute: this.sourceRoute(),
+    });
   }
 }

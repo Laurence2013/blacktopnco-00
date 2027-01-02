@@ -28,7 +28,7 @@ describe('App', () => {
         },
         {
           provide: NewsletterService,
-          useValue: { subscribe: () => of(undefined) },
+          useValue: { emailSub: () => of(undefined) },
         },
       ],
     }).compileComponents();

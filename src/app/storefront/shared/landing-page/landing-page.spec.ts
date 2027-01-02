@@ -1,16 +1,16 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { of, throwError } from 'rxjs';
+import { of, Subject, throwError } from 'rxjs';
 import { expectNoA11yViolations } from '../../../testing/axe.helper';
 import { NewsletterService } from '../../services/newsletter/newsletter.service';
 import { StorefrontLandingPageComponent } from './landing-page';
 
 describe('StorefrontLandingPageComponent', () => {
   let fixture: ComponentFixture<StorefrontLandingPageComponent>;
-  let subscribeMock: ReturnType<typeof vi.fn>;
+  let emailSubMock: ReturnType<typeof vi.fn>;
 
   beforeEach(async () => {
-    subscribeMock = vi.fn().mockReturnValue(of(undefined));
+    emailSubMock = vi.fn().mockReturnValue(of(undefined));
 
     await TestBed.configureTestingModule({
       imports: [StorefrontLandingPageComponent],
@@ -18,7 +18,7 @@ describe('StorefrontLandingPageComponent', () => {
         provideRouter([]),
         {
           provide: NewsletterService,
-          useValue: { subscribe: subscribeMock },
+          useValue: { emailSub: emailSubMock },
         },
       ],
     }).compileComponents();
@@ -61,7 +61,7 @@ describe('StorefrontLandingPageComponent', () => {
     compiled.querySelector<HTMLFormElement>('form')?.dispatchEvent(new Event('submit'));
     await fixture.whenStable();
 
-    expect(subscribeMock).not.toHaveBeenCalled();
+    expect(emailSubMock).not.toHaveBeenCalled();
     expect(compiled.querySelector('[role="alert"]')?.textContent).toContain(
       'Please enter a valid email address and tick the consent box.',
     );
@@ -82,15 +82,18 @@ describe('StorefrontLandingPageComponent', () => {
     compiled.querySelector<HTMLFormElement>('form')?.dispatchEvent(new Event('submit'));
     await fixture.whenStable();
 
-    expect(subscribeMock).toHaveBeenCalledWith('driver@example.com', 'shop');
+    expect(emailSubMock).toHaveBeenCalledWith('driver@example.com', 'shop');
     expect(compiled.querySelector('[role="status"]')?.textContent).toContain('Thanks for signing up');
   });
 
-  it('shows user-friendly alert when NewsletterService fails', async () => {
-    subscribeMock.mockReturnValue(throwError(() => new Error('permission-denied')));
+  it('ignores duplicate submissions while a request is in flight via exhaustMap', async () => {
+    const pending$ = new Subject<void>();
+    emailSubMock.mockReturnValue(pending$.asObservable());
+
     const compiled = fixture.nativeElement as HTMLElement;
     const emailInput = compiled.querySelector<HTMLInputElement>('input[type="email"]');
     const consentInput = compiled.querySelector<HTMLInputElement>('input[type="checkbox"]');
+    const formEl = compiled.querySelector<HTMLFormElement>('form');
 
     if (emailInput && consentInput) {
       emailInput.value = 'driver@example.com';
@@ -99,12 +102,48 @@ describe('StorefrontLandingPageComponent', () => {
     }
     await fixture.whenStable();
 
-    compiled.querySelector<HTMLFormElement>('form')?.dispatchEvent(new Event('submit'));
+    formEl?.dispatchEvent(new Event('submit'));
+    formEl?.dispatchEvent(new Event('submit'));
+    await fixture.whenStable();
+
+    expect(emailSubMock).toHaveBeenCalledTimes(1);
+    expect(compiled.querySelector<HTMLButtonElement>('button[type="submit"]')?.disabled).toBe(true);
+
+    pending$.next();
+    pending$.complete();
+    await fixture.whenStable();
+
+    expect(compiled.querySelector<HTMLButtonElement>('button[type="submit"]')?.disabled).toBe(false);
+    expect(compiled.querySelector('[role="status"]')?.textContent).toContain('Thanks for signing up');
+  });
+
+  it('shows user-friendly alert when NewsletterService fails and allows retrying', async () => {
+    emailSubMock.mockReturnValueOnce(throwError(() => new Error('permission-denied')));
+    const compiled = fixture.nativeElement as HTMLElement;
+    const emailInput = compiled.querySelector<HTMLInputElement>('input[type="email"]');
+    const consentInput = compiled.querySelector<HTMLInputElement>('input[type="checkbox"]');
+    const formEl = compiled.querySelector<HTMLFormElement>('form');
+
+    if (emailInput && consentInput) {
+      emailInput.value = 'driver@example.com';
+      emailInput.dispatchEvent(new Event('input'));
+      consentInput.click();
+    }
+    await fixture.whenStable();
+
+    formEl?.dispatchEvent(new Event('submit'));
     await fixture.whenStable();
 
     expect(compiled.querySelector('[role="alert"]')?.textContent?.trim()).toBe(
       'Could not complete sign-up right now. Please try again shortly.',
     );
+
+    emailSubMock.mockReturnValueOnce(of(undefined));
+    formEl?.dispatchEvent(new Event('submit'));
+    await fixture.whenStable();
+
+    expect(compiled.querySelector('[role="alert"]')).toBeNull();
+    expect(compiled.querySelector('[role="status"]')?.textContent).toContain('Thanks for signing up');
   });
 
   it('has no AXE accessibility violations', async () => {

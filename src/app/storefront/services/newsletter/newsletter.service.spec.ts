@@ -15,7 +15,7 @@ describe('NewsletterService', () => {
 
     const service = TestBed.inject(NewsletterService);
 
-    await expect(firstValueFrom(service.subscribe('test@example.com', 'shop'))).rejects.toThrow(
+    await expect(firstValueFrom(service.emailSub('test@example.com', 'shop'))).rejects.toThrow(
       'Newsletter sign-up is only available in the browser.',
     );
   });
@@ -30,11 +30,11 @@ describe('NewsletterService', () => {
 
     const service = TestBed.inject(NewsletterService);
 
-    await expect(firstValueFrom(service.subscribe('   ', 'shop'))).rejects.toThrow(
+    await expect(firstValueFrom(service.emailSub('   ', 'shop'))).rejects.toThrow(
       'Invalid newsletter subscription details.',
     );
     await expect(
-      firstValueFrom(service.subscribe('test@example.com', 'unknown-route')),
+      firstValueFrom(service.emailSub('test@example.com', 'unknown-route')),
     ).rejects.toThrow('Invalid newsletter subscription details.');
   });
 });

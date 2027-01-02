@@ -13,7 +13,7 @@ describe('GuidesComponent', () => {
       imports: [GuidesComponent],
       providers: [
         provideRouter([]),
-        { provide: NewsletterService, useValue: { subscribe: () => of(undefined) } },
+        { provide: NewsletterService, useValue: { emailSub: () => of(undefined) } },
       ],
     }).compileComponents();
 

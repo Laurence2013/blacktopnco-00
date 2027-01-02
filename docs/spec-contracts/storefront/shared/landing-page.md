@@ -16,14 +16,14 @@ Implement: [
 Verify: ng test --include=src/app/storefront/services/newsletter/newsletter.service.spec.ts
 Contract:
 - Depends on: FirebaseService, PLATFORM_ID
-- Exposes: NewsletterSubscriberDoc interface and public subscribe(email: string, sourceRoute: string): Observable<void>
+- Exposes: NewsletterSubscriberDoc interface and public emailSub(email: string, sourceRoute: string): Observable<void>
 - Scope: Write-only newsletter signup persistence in Firestore collection 'newsletter-subscribers-00' (no public reads, no email sending).
 
 Requirements (EARS):
-1. THE NewsletterService SHALL expose public subscribe(email: string, sourceRoute: string): Observable<void> using @Service() and inject().
-2. IF the platform is not a browser (!isPlatformBrowser(this.platformId)), THEN subscribe() SHALL return throwError(...) without calling Firestore.
-3. WHEN subscribe(email, sourceRoute) is called in a browser, THE service SHALL trim and lowercase email, validate sourceRoute is non-empty, and create a document in Firestore collection 'newsletter-subscribers-00' containing email, sourceRoute, marketingConsent: true, and subscribedAt (ISO-8601 timestamp).
-4. IF Firestore rejects the write, THEN subscribe() SHALL propagate an Observable error for the calling component to display a user-friendly alert.
+1. THE NewsletterService SHALL expose public emailSub(email: string, sourceRoute: string): Observable<void> using @Service() and inject().
+2. IF the platform is not a browser (!isPlatformBrowser(this.platformId)), THEN emailSub() SHALL return throwError(...) without calling Firestore.
+3. WHEN emailSub(email, sourceRoute) is called in a browser, THE service SHALL trim and lowercase email, validate sourceRoute is non-empty, and create a document in Firestore collection 'newsletter-subscribers-00' containing email, sourceRoute, marketingConsent: true, and subscribedAt (ISO-8601 timestamp).
+4. IF Firestore rejects the write, THEN emailSub() SHALL propagate an Observable error for the calling component to display a user-friendly alert.
 5. THE firestore.rules file SHALL allow public create on 'newsletter-subscribers-00/{subscriberId}' ONLY when the payload passes strict field allowlist, length, email regex, sourceRoute allowlist ('shop' | 'guides' | 'subscriptions' | 'cart' | 'account' | 'compare'), marketingConsent == true, and ISO-8601 timestamp validation, AND SHALL restrict read, update, and delete strictly to isAdmin().
 
 ID: draft-01
@@ -35,17 +35,17 @@ Implement: [
 ]
 Verify: ng test --include=src/app/storefront/shared/landing-page/landing-page.spec.ts
 Contract:
-- Depends on: NewsletterService, @angular/forms/signals, RouterLink, DestroyRef
+- Depends on: NewsletterService, @angular/forms/signals, RouterLink, toSignal (@angular/core/rxjs-interop)
 - Inputs: pageTitle (required string), sectionHeading (required string), description (required string), sourceRoute (required string)
-- State: UI-only signals for newsletter form model (email, marketingConsent), submitting, submitted, and errorMessage; readonly socialLinks list for Facebook, Instagram, and TikTok (initialized with url: '')
+- State: UI-only signals for newsletter form model (email, marketingConsent) and derived submitting, submitted, and errorMessage computed signals bridged from a declarative Subject + exhaustMap RxJS pipeline via toSignal(); readonly socialLinks list for Facebook, Instagram, and TikTok (initialized with url: '')
 - Scope: Reusable SSR-safe, WCAG AA / AXE-compliant Coming Soon + Newsletter Signup + Social Follow landing section shared by unbuilt storefront tabs.
 
 Requirements (EARS):
 1. THE StorefrontLandingPageComponent SHALL render a semantic <main> landmark with an <h1> displaying pageTitle(), a "Coming Soon" status badge, an <h2> displaying sectionHeading(), and a paragraph displaying description().
 2. THE StorefrontLandingPageComponent SHALL render a newsletter signup form built with Signal Forms (@angular/forms/signals) containing a required valid email input, a required marketing-consent checkbox, and a submit button.
-3. WHEN the user submits the newsletter form with invalid inputs, THE component SHALL display an accessible role="alert" validation message without calling NewsletterService.subscribe().
-4. WHEN the user submits valid newsletter inputs, THE component SHALL disable the submit button while submitting, call NewsletterService.subscribe(email, sourceRoute()) cleaned up with takeUntilDestroyed(), and on success display an accessible role="status" confirmation message and reset the form.
-5. IF NewsletterService.subscribe() emits an error, THEN the component SHALL re-enable the submit button and display an accessible role="alert" error message without exposing internal errors.
+3. WHEN the user submits the newsletter form with invalid inputs, THE component SHALL display an accessible role="alert" validation message without calling NewsletterService.emailSub().
+4. WHEN the user submits valid newsletter inputs, THE component SHALL drive NewsletterService.emailSub(email, sourceRoute()) through a declarative Subject + exhaustMap pipeline bridged via toSignal() (no manual .subscribe() calls), disable the submit button and ignore duplicate submits while in flight, and on success display an accessible role="status" confirmation message and reset the form.
+5. IF NewsletterService.emailSub() emits an error, THEN the component SHALL catch the error inside the inner pipeline (keeping the outer stream alive for retries), re-enable the submit button, and display an accessible role="alert" error message without exposing internal errors.
 6. THE StorefrontLandingPageComponent SHALL define socialLinks for Facebook, Instagram, and TikTok initialized with url: ''.
 7. IF a socialLinks item has a non-empty url, THEN THE component SHALL render an external <a> link with target="_blank", rel="noopener noreferrer", and screen-reader-only "(opens in a new tab)" text.
 8. IF a socialLinks item has an empty url (''), THEN THE component SHALL render a non-interactive accessible badge/span (never <a href="">) indicating the channel is coming soon.
